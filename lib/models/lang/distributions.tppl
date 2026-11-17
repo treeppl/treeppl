@@ -86,125 +86,125 @@ model function distributions() => TestDistributions {
   // Bernoulli
   assume aB ~ Bernoulli(0.99);
 
-  let myBernP = Bernoulli(0.99);
-  let someB = repDraw(10, myBernP);
-  let scoreB = pdf(true, myBernP);
-  let logScoreB = logPdf(true, myBernP);
+  val myBernP = Bernoulli(0.99);
+  val someB = repDraw(10, myBernP);
+  val scoreB = pdf(true, myBernP);
+  val logScoreB = logPdf(true, myBernP);
 
   // Beta
   assume aBt ~ Beta(2.0, 5.0);
 
-  let myBetaP = Beta(2.0, 5.0);
-  let someBt = repDraw(10, myBetaP);
-  let scoreBt = pdf(0.4, myBetaP);
-  let logScoreBt = logPdf(0.4, myBetaP);
+  val myBetaP = Beta(2.0, 5.0);
+  val someBt = repDraw(10, myBetaP);
+  val scoreBt = pdf(0.4, myBetaP);
+  val logScoreBt = logPdf(0.4, myBetaP);
 
   // Binomial
   assume aBn ~ Binomial(10, 0.5);
 
-  let myBinP = Binomial(10, 0.5);
-  let someBn = repDraw(10, myBinP);
-  let scoreBn = pdf(5, myBinP);
-  let logScoreBn = logPdf(5, myBinP);
+  val myBinP = Binomial(10, 0.5);
+  val someBn = repDraw(10, myBinP);
+  val scoreBn = pdf(5, myBinP);
+  val logScoreBn = logPdf(5, myBinP);
 
   // Categorical
-  let catProbs = [0.2, 0.3, 0.5];
+  val catProbs = [0.2, 0.3, 0.5];
   assume aCat ~ Categorical(catProbs);
 
-  let myCatP = Categorical(catProbs);
-  let someCat = repDraw(10, myCatP);
-  let scoreCat = pdf(1, myCatP);
-  let logScoreCat = logPdf(1, myCatP);
+  val myCatP = Categorical(catProbs);
+  val someCat = repDraw(10, myCatP);
+  val scoreCat = pdf(1, myCatP);
+  val logScoreCat = logPdf(1, myCatP);
 
   // Chi2
   assume aChi2 ~ Chi2(2);
 
-  let myChi2P = Chi2(2);
-  let someChi2 = repDraw(10, myChi2P);
-  let scoreChi2 = pdf(1.0, myChi2P);
-  let logScoreChi2 = logPdf(1.0, myChi2P);
+  val myChi2P = Chi2(2);
+  val someChi2 = repDraw(10, myChi2P);
+  val scoreChi2 = pdf(1.0, myChi2P);
+  val logScoreChi2 = logPdf(1.0, myChi2P);
 
    // Dirichlet
-  let dirAlphas = [2.0, 3.0, 5.0];
+  val dirAlphas = [2.0, 3.0, 5.0];
   assume aDir ~ Dirichlet(dirAlphas);
 
-  let myDirP = Dirichlet(dirAlphas);
-  let someDir = repDraw(10, myDirP);
-  let scoreDir = pdf([0.2, 0.3, 0.5], myDirP);
-  let logScoreDir = logPdf([0.2, 0.3, 0.5], myDirP);
+  val myDirP = Dirichlet(dirAlphas);
+  val someDir = repDraw(10, myDirP);
+  val scoreDir = pdf([0.2, 0.3, 0.5], myDirP);
+  val logScoreDir = logPdf([0.2, 0.3, 0.5], myDirP);
 
   // Exponential
   assume anE ~ Exponential(2.0);
 
-  let myExpoP = Exponential(2.0);
-  let someE = repDraw(10, myExpoP);
-  let scoreE = pdf(1.0, myExpoP);
-  let logScoreE = logPdf(1.0, myExpoP);
+  val myExpoP = Exponential(2.0);
+  val someE = repDraw(10, myExpoP);
+  val scoreE = pdf(1.0, myExpoP);
+  val logScoreE = logPdf(1.0, myExpoP);
 
   // Gamma
   assume aG ~ Gamma(2.0, 3.0);
 
-  let myGammaP = Gamma(2.0, 3.0);
-  let someG = repDraw(10, myGammaP);
-  let scoreG = pdf(1.5, myGammaP);
-  let logScoreG = logPdf(1.5, myGammaP);
+  val myGammaP = Gamma(2.0, 3.0);
+  val someG = repDraw(10, myGammaP);
+  val scoreG = pdf(1.5, myGammaP);
+  val logScoreG = logPdf(1.5, myGammaP);
 
   // Gaussian
   assume aG ~ Gaussian(0.0, 1.0);
 
-  let myGaussP = Gaussian(0.0, 1.0);
-  let someG = repDraw(10, myGaussP);
-  let scoreG = pdf(-1.5, myGaussP);
-  let logScoreG = logPdf(-1.5, myGaussP);
+  val myGaussP = Gaussian(0.0, 1.0);
+  val someG = repDraw(10, myGaussP);
+  val scoreG = pdf(-1.5, myGaussP);
+  val logScoreG = logPdf(-1.5, myGaussP);
 
   // Geometric
   assume aGeo ~ Geometric(0.5);
 
-  let myGeoP = Geometric(0.5);
-  let someGeo = repDraw(10, myGeoP);
-  let scoreGeo = pdf(5, myGeoP);
-  let logScoreGeo = logPdf(5, myGeoP);
+  val myGeoP = Geometric(0.5);
+  val someGeo = repDraw(10, myGeoP);
+  val scoreGeo = pdf(5, myGeoP);
+  val logScoreGeo = logPdf(5, myGeoP);
 
   // Multinomial
-  let multiProbs = [0.2, 0.3, 0.5];
+  val multiProbs = [0.2, 0.3, 0.5];
   assume aMulti ~ Multinomial(10, multiProbs);
 
-  let myMultiP = Multinomial(10, multiProbs);
-  let someMulti = repDraw(10, myMultiP);
-  let scoreMulti = pdf([3, 4, 3], myMultiP);
-  let logScoreMulti = logPdf([3, 4, 3], myMultiP);
+  val myMultiP = Multinomial(10, multiProbs);
+  val someMulti = repDraw(10, myMultiP);
+  val scoreMulti = pdf([3, 4, 3], myMultiP);
+  val logScoreMulti = logPdf([3, 4, 3], myMultiP);
 
   // Poisson
   assume aP ~ Poisson(5.);
 
-  let myPoisP = Poisson(5.);
-  let someP = repDraw(10, myPoisP);
-  let scoreP = pdf(3, myPoisP);
-  let logScoreP = logPdf(3, myPoisP);
+  val myPoisP = Poisson(5.);
+  val someP = repDraw(10, myPoisP);
+  val scoreP = pdf(3, myPoisP);
+  val logScoreP = logPdf(3, myPoisP);
 
   // Uniform
   assume aU ~ Uniform(0., 1.0);
 
-  let myUniP = Uniform(0., 1.0);
-  let someU = repDraw(10, myUniP);
-  let scoreU = pdf(-5., myUniP);
-  let logScoreU = logPdf(-5., myUniP);
+  val myUniP = Uniform(0., 1.0);
+  val someU = repDraw(10, myUniP);
+  val scoreU = pdf(-5., myUniP);
+  val logScoreU = logPdf(-5., myUniP);
 
   // UniformDiscrete
   assume aUDis ~ UniformDiscrete(0, 2);
 
-  let myUniDisP = UniformDiscrete(0, 2);
-  let someUDis = repDraw(10, myUniDisP);
-  let scoreUDis = pdf(1, myUniDisP);
-  let logScoreUDis = logPdf(1, myUniDisP);
+  val myUniDisP = UniformDiscrete(0, 2);
+  val someUDis = repDraw(10, myUniDisP);
+  val scoreUDis = pdf(1, myUniDisP);
+  val logScoreUDis = logPdf(1, myUniDisP);
 
   // Reciprocal
   assume aR ~ Reciprocal(0.1, 2.);
 
-  let myReciP = Reciprocal(0.1, 2.);
-  let someR = repDraw(10, myReciP);
-  let scoreR = pdf(-5., myReciP);
-  let logScoreR = logPdf(-5., myReciP);
+  val myReciP = Reciprocal(0.1, 2.);
+  val someR = repDraw(10, myReciP);
+  val scoreR = pdf(-5., myReciP);
+  val logScoreR = logPdf(-5., myReciP);
 
   return TestDistributions {
     aBernoulli = aB,
