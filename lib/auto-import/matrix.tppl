@@ -94,7 +94,7 @@ type NormalizedRows = NormalizedRows {
 }
 
 function mtxNormalizeRows(mtx : Matrix[Real]) => NormalizedRows {
-  let res = matrixNormalizeRowsf(mtx);
+  val res = matrixNormalizeRowsf(mtx);
   return NormalizedRows {
     normalized = _mtxPairFst(res),
     logFactor = _mtxPairSnd(res)

@@ -11,11 +11,11 @@ function ctmcUniformized(
   host: Int,
   embeddedQMatrix: EmbeddedMarkovChainMatrix
 ) => BridgeWithDensity {
-  let result = sampleUniformizedBridge(
+  val result = sampleUniformizedBridge(
       startState, finalState, startAge, finalAge,
       host, embeddedQMatrix
   );
-  let logPdf = endCondLogPdf(
+  val logPdf = endCondLogPdf(
       startState, startAge, finalAge,
       result.bridge, embeddedQMatrix, result.totalProb
   );

@@ -16,25 +16,25 @@ function fullModelWeight(
   if nextIndex > nEvents {
 
    // Handle the fact that there was no event in the last time segment
-    let timePassed = currAge - finalAge;
-    let totalLeavingRate = getTotalRate(currRep, modelParams, nhosts);
+    val timePassed = currAge - finalAge;
+    val totalLeavingRate = getTotalRate(currRep, modelParams, nhosts);
 
     // The probability that no event occurs in the time interval is exp(-t * rate)
     return -timePassed * totalLeavingRate;
   } else {
-    let nextEvent = eventSeq[nextIndex];
-    let newAge = nextEvent.eventTime;
+    val nextEvent = eventSeq[nextIndex];
+    val newAge = nextEvent.eventTime;
 
     // Compute the total rate of leaving the current state
-    let totalLeavingRate = getTotalRate(currRep, modelParams, nhosts);
-    let thisRate = getRate(currRep, nextEvent, modelParams);
-    let timePassed = currAge - newAge;
+    val totalLeavingRate = getTotalRate(currRep, modelParams, nhosts);
+    val thisRate = getRate(currRep, nextEvent, modelParams);
+    val timePassed = currAge - newAge;
 
     // Compute the log density at this event
-    let thisWeight = log(thisRate) - timePassed * totalLeavingRate;
+    val thisWeight = log(thisRate) - timePassed * totalLeavingRate;
 
     // Compute the next repertoire 
-    let newRep = updateRepertoire(currRep, nextEvent, nhosts);
+    val newRep = updateRepertoire(currRep, nextEvent, nhosts);
     return thisWeight + fullModelWeight(
       nextIndex + 1,
       newRep,
@@ -52,9 +52,9 @@ function getTotalRate(
   currRep: Int[], modelParams: ModelParams, nhosts: Int
 ) => Real {
   // Compute the total rate of leaving the current repertoire
-  let gainRates = fold(
+  val gainRates = fold(
     function(acc: Real, i: Int) => Real {
-      let fromState = currRep[i];
+      val fromState = currRep[i];
       if fromState == 2 {
         // No gain events from 2
         return acc;
@@ -65,9 +65,9 @@ function getTotalRate(
     0.0,
     1 to nhosts
   );
-  let lossRates = fold(
+  val lossRates = fold(
     function(acc: Real, i: Int) => Real {
-      let fromState = currRep[i];
+      val fromState = currRep[i];
       if fromState == 0 {
         return acc;
       } else {
@@ -81,10 +81,10 @@ function getTotalRate(
 }
 
 function getRate(currRep: Int[], nextEvent: Event, modelParams: ModelParams) => Real {
-  let hostIndex = nextEvent.host;
+  val hostIndex = nextEvent.host;
 
   // Check for impossible transitions (might occur in inference)
-  let diff = nextEvent.toState - nextEvent.fromState;
+  val diff = nextEvent.toState - nextEvent.fromState;
   if currRep[hostIndex] != nextEvent.fromState || (diff != 1 && diff != -1) {
     return 0.0;
   }
@@ -99,12 +99,12 @@ function getRate(currRep: Int[], nextEvent: Event, modelParams: ModelParams) => 
 function getLossRate(
   repertoire: Int[], hostIndex: Int, modelParams: ModelParams
 ) => Real {
-  let fromState = repertoire[hostIndex];
+  val fromState = repertoire[hostIndex];
   if fromState == 2 && count2s(repertoire) == 1 {
     return 0.0;
   } else {
-    let toState = fromState - 1;
-    let baseRate = mtxGet(fromState + 1, toState + 1, modelParams.embeddedQMatrix.qMatrix);
+    val toState = fromState - 1;
+    val baseRate = mtxGet(fromState + 1, toState + 1, modelParams.embeddedQMatrix.qMatrix);
     return baseRate;
   }
 }
@@ -114,32 +114,32 @@ function getGainRate (
   hostIndex: Int,
   modelParams: ModelParams
 ) => Real {
-  let fromState = repertoire[hostIndex];
-  let toState = fromState + 1;
-  let baseRate = mtxGet(fromState + 1, toState + 1, modelParams.embeddedQMatrix.qMatrix);
+  val fromState = repertoire[hostIndex];
+  val toState = fromState + 1;
+  val baseRate = mtxGet(fromState + 1, toState + 1, modelParams.embeddedQMatrix.qMatrix);
   // We need to add the phylogenetic influence to the rate
   // since we have a gain event
   if fromState == 0 {
-    let currentHosts = whichTrue(sapply(
+    val currentHosts = whichTrue(sapply(
       repertoire,
       function(i: Int) => Bool { return i == 2 || i == 1; }
     ));
     if length(currentHosts) == 0 {
       return 0.0;
     }
-    let dist = mtxMean(mtxRowCols(
+    val dist = mtxMean(mtxRowCols(
       modelParams.hostMetric, hostIndex, currentHosts
     ));
     return baseRate * exp(-modelParams.beta * dist);
   } else {
-    let currentHosts = whichTrue(sapply(
+    val currentHosts = whichTrue(sapply(
       repertoire,
       function(i: Int) => Bool { return i == 2 ; }
     ));
     if length(currentHosts) == 0 {
       return 0.0;
     }
-    let dist = mtxMean(mtxRowCols(
+    val dist = mtxMean(mtxRowCols(
       modelParams.hostMetric, hostIndex, currentHosts
     ));
     return baseRate * exp(-modelParams.beta * dist);
@@ -153,7 +153,7 @@ function count2s(repertoire: Int[]) => Int {
 }
 
 function updateRepertoire(currRep: Int[], event: Event, nhosts: Int) => Int[] {
-  let hostIndex = event.host;
+  val hostIndex = event.host;
   return paste0(
     [
       slice(currRep, 1, hostIndex),

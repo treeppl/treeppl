@@ -12,7 +12,7 @@ function sampleBranch(
   hostSampleAndLogPdf: Function(Int, Int, Real, Real, Int, EmbeddedMarkovChainMatrix) => BridgeWithDensity
 ) => WeightedBranchSample {
   // Sample the events per host
-  let unorderedBranch = sampleUnorderedBranch(
+  val unorderedBranch = sampleUnorderedBranch(
     startRep,
     finalRep,
     startAge,
@@ -23,13 +23,13 @@ function sampleBranch(
   );
 
   // Form the joint event sequence
-  let allHostEvents = paste0(unorderedBranch.bridges);
-  let orderedEvents = qSort(compAge, allHostEvents);
-  let nEvents = length(orderedEvents);
-  let logSamplingDensity = unorderedBranch.cumLogPdf;
+  val allHostEvents = paste0(unorderedBranch.bridges);
+  val orderedEvents = qSort(compAge, allHostEvents);
+  val nEvents = length(orderedEvents);
+  val logSamplingDensity = unorderedBranch.cumLogPdf;
 
   // Calculate the likelihood of the path under the full model
-  let logModelDensity = fullModelWeight(
+  val logModelDensity = fullModelWeight(
     1, startRep, startAge, finalAge, orderedEvents, nEvents, nHosts, modelParams
   );
   return WeightedBranchSample {
@@ -55,7 +55,7 @@ function sampleUnorderedBranch(
   // Note that startAge > finalAge since the tree is moving forwards in time
   return fold(
     function(acc : UnorderedBranch, hostIndex : Int) => UnorderedBranch {
-      let bridgeLogPdf = sampleLogPdfHost(
+      val bridgeLogPdf = sampleLogPdfHost(
         startRep[hostIndex],
         finalRep[hostIndex],
         startAge,

@@ -30,10 +30,10 @@ function forwardSimBridgeSample(
   host: Int,
   embeddedQMatrix: EmbeddedMarkovChainMatrix
 ) => Event[] {
-  let rate = embeddedQMatrix.totalRates[startState + 1];
-  let remaining = startAge - finalAge;
+  val rate = embeddedQMatrix.totalRates[startState + 1];
+  val remaining = startAge - finalAge;
   assume hasEvent ~ Bernoulli(1.0 - exp(-rate * remaining));
-  let result = firstSegment(
+  val result = firstSegment(
     hasEvent, startState, finalState, startAge, finalAge, host, embeddedQMatrix
   );
   weight bool2real(result.success);
@@ -51,8 +51,8 @@ function firstSegment(
   embeddedQMatrix: EmbeddedMarkovChainMatrix
 ) => ForwardSimResult {
   if hasEvent {
-    let rate = embeddedQMatrix.totalRates[startState + 1];
-    let t = sampleTruncExp(rate, startAge - finalAge);
+    val rate = embeddedQMatrix.totalRates[startState + 1];
+    val t = sampleTruncExp(rate, startAge - finalAge);
     return sampleEventRec(
       startState, finalState, startAge - t, finalAge, host, embeddedQMatrix
     );
@@ -69,15 +69,15 @@ function sampleEventRec(
   host: Int,
   embeddedQMatrix: EmbeddedMarkovChainMatrix
 ) => ForwardSimResult {
-  let param = embeddedQMatrix.transitionProbs[currentState + 1];
+  val param = embeddedQMatrix.transitionProbs[currentState + 1];
   assume nextState ~ Categorical(param);
-  let event = Event { eventTime = eventAge, fromState = currentState, toState = nextState, host = host };
-  let rate = embeddedQMatrix.totalRates[nextState + 1];
-  let remaining = eventAge - finalAge;
+  val event = Event { eventTime = eventAge, fromState = currentState, toState = nextState, host = host };
+  val rate = embeddedQMatrix.totalRates[nextState + 1];
+  val remaining = eventAge - finalAge;
   assume hasEvent ~ Bernoulli(1.0 - exp(-rate * remaining));
   if hasEvent {
-    let t = sampleTruncExp(rate, remaining);
-    let rest = sampleEventRec(
+    val t = sampleTruncExp(rate, remaining);
+    val rest = sampleEventRec(
       nextState, finalState, eventAge - t, finalAge, host, embeddedQMatrix
     );
     return ForwardSimResult { events = cons(event, rest.events), success = rest.success };

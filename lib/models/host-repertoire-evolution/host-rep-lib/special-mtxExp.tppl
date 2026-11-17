@@ -30,22 +30,22 @@ function specialMtxExp(
   mu: Real,
   t: Real
 ) => Matrix[Real] {
-  let mut = mu * t;
+  val mut = mu * t;
   // The following (opaque) lines solves the characteristic polynomial for the eigenvalues
   // of the unscaled rate matrix. Note that 0.0 is always an eigenvalue; xi_1 and xi_2 are 
   // the remaining ones
-  let s = lambda01 + lambda10 + lambda12 + lambda21;
-  let p = lambda01 * lambda12 + lambda01 * lambda21 + lambda10 * lambda21;
-  let discriminant = s * s - 4.0 * p;
-  let sdisc = sqrt(discriminant);
-  let xi_1 = (-s + sdisc) / 2.0;
-  let xi_2 = (-s - sdisc) / 2.0;
+  val s = lambda01 + lambda10 + lambda12 + lambda21;
+  val p = lambda01 * lambda12 + lambda01 * lambda21 + lambda10 * lambda21;
+  val discriminant = s * s - 4.0 * p;
+  val sdisc = sqrt(discriminant);
+  val xi_1 = (-s + sdisc) / 2.0;
+  val xi_2 = (-s - sdisc) / 2.0;
 
   // The matrix exponential is formed by summing over an identity matrix and
   // two "basis" matrices corresponding to an outer product of left and
   // right eigenvectors
-  let basis = function(xi_k: Real, xi_l: Real) => Matrix[Real] {
-    let num = 1.0 / (xi_k * (xi_k - xi_l));
+  val basis = function(xi_k: Real, xi_l: Real) => Matrix[Real] {
+    val num = 1.0 / (xi_k * (xi_k - xi_l));
     return mtxSclrMul(num, mtxCreate(3, 3, [
           -lambda01 * (xi_k + lambda12 + lambda21),      lambda01 * (xi_k + lambda21),          lambda01 * lambda12,
            lambda10 * (xi_k + lambda21),          lambda01 * lambda21 - p - xi_k * (lambda10 + lambda12), lambda12 * (xi_k + lambda01),
@@ -53,9 +53,9 @@ function specialMtxExp(
     ]));
   };
   // Compute the final expression; I + B_1 (exp(mu * t * xi_1) - 1) + B_2 (exp(mu * t * xi_2) - 1)
-  let identity = mtxCreateId(3);
-  let phi_1 = mtxSclrMul(expm1(mut * xi_1), basis(xi_1, xi_2));
-  let phi_2 = mtxSclrMul(expm1(mut * xi_2), basis(xi_2, xi_1));
+  val identity = mtxCreateId(3);
+  val phi_1 = mtxSclrMul(expm1(mut * xi_1), basis(xi_1, xi_2));
+  val phi_2 = mtxSclrMul(expm1(mut * xi_2), basis(xi_2, xi_1));
   return mtxAdd(mtxAdd(identity, phi_1), phi_2);
 }
 

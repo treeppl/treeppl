@@ -10,7 +10,7 @@ function postorderTraverse(
   tree: TreeLabeled, params: GlobalParams, interactions: Int[][]
 ) => MsgTree {
   if tree is Leaf {
-    let leafInts = interactions[tree.label];
+    val leafInts = interactions[tree.label];
     return MsgLeaf{
       age = 0.0,
       label = tree.label,
@@ -19,21 +19,21 @@ function postorderTraverse(
     };
   }
 
-  let left = postorderTraverse(tree.left, params, interactions);
-  let right = postorderTraverse(tree.right, params, interactions);
+  val left = postorderTraverse(tree.left, params, interactions);
+  val right = postorderTraverse(tree.right, params, interactions);
 
     // These will be used when we propagate messages in the forward pass later
-  let leftKernel = independenceMtxExp(tree.age-left.age, params);
-  let rightKernel = independenceMtxExp(tree.age-right.age, params);
+  val leftKernel = independenceMtxExp(tree.age-left.age, params);
+  val rightKernel = independenceMtxExp(tree.age-right.age, params);
 
   // We are doing the backward pass, so we should transpose the kernels
-  let leftBackwardKernel = mtxTrans(leftKernel);
-  let rightBackwardKernel = mtxTrans(rightKernel);
+  val leftBackwardKernel = mtxTrans(leftKernel);
+  val rightBackwardKernel = mtxTrans(rightKernel);
 
-  let leftInMsg = mtxMul(left.outMsg, leftBackwardKernel);
-  let rightInMsg = mtxMul(right.outMsg, rightBackwardKernel);
+  val leftInMsg = mtxMul(left.outMsg, leftBackwardKernel);
+  val rightInMsg = mtxMul(right.outMsg, rightBackwardKernel);
 
-  let outMsg = mtxElemMul(leftInMsg, rightInMsg);
+  val outMsg = mtxElemMul(leftInMsg, rightInMsg);
 
   return MsgNode{
     age = tree.age, label = tree.label,

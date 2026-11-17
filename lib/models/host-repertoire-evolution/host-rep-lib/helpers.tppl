@@ -2,9 +2,9 @@ import "container-types.tppl"
 
 function normalizeHostMetric(hostMetric: Real[][]) => Real[][] {
   // Divide the metric by the mean distance
-  let summedPairWiseDists = seqSumReal(paste0(hostMetric));
-  let n = length(hostMetric);
-  let meanDist = summedPairWiseDists / Real(n * (n - 1));
+  val summedPairWiseDists = seqSumReal(paste0(hostMetric));
+  val n = length(hostMetric);
+  val meanDist = summedPairWiseDists / Real(n * (n - 1));
   return sapply(hostMetric,
     function(s : Real[]) => Real[] {
       return sapply(s, function(e: Real) => Real {
@@ -15,12 +15,12 @@ function normalizeHostMetric(hostMetric: Real[][]) => Real[][] {
 }
 
 function rateMatrixFromParams(params: GlobalParams) => Matrix[Real] {
-  let lambda01 = params.lambda[1];
-  let lambda10 = params.lambda[2];
-  let lambda12 = params.lambda[3];
-  let lambda21 = params.lambda[4];
-  let rate1    = lambda10 + lambda12;
-  let r = mtxCreate(3, 3,
+  val lambda01 = params.lambda[1];
+  val lambda10 = params.lambda[2];
+  val lambda12 = params.lambda[3];
+  val lambda21 = params.lambda[4];
+  val rate1    = lambda10 + lambda12;
+  val r = mtxCreate(3, 3,
     [-lambda01, lambda01,       0.0,
       lambda10,   -rate1,  lambda12,
            0.0, lambda21, -lambda21]
@@ -29,10 +29,10 @@ function rateMatrixFromParams(params: GlobalParams) => Matrix[Real] {
 }
 
 function embeddedMarkovChainFromParams(params: GlobalParams) => EmbeddedMarkovChainMatrix {
-  let qMatrix = rateMatrixFromParams(params);
-  let q1 = -mtxGet(1, 1, qMatrix);
-  let q2 = -mtxGet(2, 2, qMatrix);
-  let q3 = -mtxGet(3, 3, qMatrix);
+  val qMatrix = rateMatrixFromParams(params);
+  val q1 = -mtxGet(1, 1, qMatrix);
+  val q2 = -mtxGet(2, 2, qMatrix);
+  val q3 = -mtxGet(3, 3, qMatrix);
   return EmbeddedMarkovChainMatrix {
     totalRates = [q1, q2, q3],
     transitionProbs = [
@@ -48,8 +48,8 @@ function embeddedMarkovChainFromParams(params: GlobalParams) => EmbeddedMarkovCh
 // NOTE(ErikDanielsson, 22-01-2026): Constructs a matrix from a nested list.
 // Does not verify non-jaggedness and requires the outer list to be nonempty
 function nestSeqToMtx(ns : Real[][]) => Matrix[Real] {
-  let n = length(ns); 
-  let m = length(ns[1]);
+  val n = length(ns); 
+  val m = length(ns[1]);
   return mtxCreate(n, m, paste0(ns));
 }
 
