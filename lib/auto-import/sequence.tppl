@@ -90,3 +90,7 @@ function whichTrue(s : Bool[]) => Int[] {
     return acc;
   }, [], s);
 }
+
+function kroneckerDelta(index : Int, length : Int) => Real[] {
+  return seqKroneckerDelta(index)(length);
+}

@@ -39,6 +39,11 @@ type TestDistributions = TestDistributions {
   scoreExponential: Real,
   logScoreExponential: Real,
 
+  aTruncatedExponential: Real,
+  someTruncatedExponential: Real[],
+  scoreTruncatedExponential: Real,
+  logScoreTruncatedExponential: Real,
+
   aGamma: Real,
   someGamma: Real[],
   scoreGamma: Real,
@@ -141,6 +146,15 @@ model function distributions() => TestDistributions {
   let scoreE = pdf(1.0, myExpoP);
   let logScoreE = logPdf(1.0, myExpoP);
 
+  // TruncatedExponential
+  assume aTE ~ TruncatedExponential(2.0, 0.7);
+
+  let myTruncExpP = TruncatedExponential(2.0, 0.7);
+  let someTE = repDraw(10, myTruncExpP);
+  let scoreTE = pdf(0.3, myTruncExpP);
+  let logScoreTE = logPdf(0.3, myTruncExpP);
+
+
   // Gamma
   assume aG ~ Gamma(2.0, 3.0);
 
@@ -241,6 +255,11 @@ model function distributions() => TestDistributions {
     someExponential = someE,
     scoreExponential = scoreE,
     logScoreExponential = logScoreE,
+
+    aTruncatedExponential = aTE,
+    someTruncatedExponential = someTE,
+    scoreTruncatedExponential = scoreTE,
+    logScoreTruncatedExponential = logScoreTE,
 
     aGamma = aG,
     someGamma = someG,
