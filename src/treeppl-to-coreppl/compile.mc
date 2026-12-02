@@ -624,6 +624,16 @@ lang TreePPLCompile
       info = d.info
     }
 
+  | TruncatedExponentialExprTppl d ->
+    TmDist {
+      dist = DTruncatedExponential {
+        rate = compileExprTppl context d.rate,
+        upper = compileExprTppl context d.upper
+      },
+      ty = tyunknown_,
+      info = d.info
+    }
+
   | GammaExprTppl d ->
     TmDist {
       dist = DGamma {
