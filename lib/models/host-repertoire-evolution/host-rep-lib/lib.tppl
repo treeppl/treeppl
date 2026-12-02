@@ -1,6 +1,0 @@
-import "lib.mc"
-
-// NOTE(ErikDanielsson, 04-09-2025) Constructs an Kronecker delta of a given length
-function kroneckerDelta(index : Int, length : Int) => Real[] {
-  return seqKroneckerDelta(index)(length);
-}

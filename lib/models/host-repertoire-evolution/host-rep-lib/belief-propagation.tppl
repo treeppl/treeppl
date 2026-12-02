@@ -1,5 +1,4 @@
 import "container-types.tppl"
-import "lib.tppl"
 import "special-mtxExp.tppl"
 
 // Compute postorder messages on the observed tree
