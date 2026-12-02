@@ -7,10 +7,9 @@ import "special-mtxExp.tppl"
 // a non-diagonalizable matrix which almost surely never happens).
 // This is faster and more exact than the squaring and scaling algorithm
 function postorderTraverse(
-  tree: TreeLabeled, params: GlobalParams, interactions: Int[][], nHosts: Int
+  tree: TreeLabeled, params: GlobalParams, interactions: Int[][]
 ) => MsgTree {
   if tree is Leaf {
-    let outmsg = observationMessage(interactions[tree.label]);
     let leafInts = interactions[tree.label];
     return MsgLeaf{
       age = 0.0,
@@ -20,8 +19,8 @@ function postorderTraverse(
     };
   }
 
-  let left = postorderTraverse(tree.left, params, interactions, nHosts);
-  let right = postorderTraverse(tree.right, params, interactions, nHosts);
+  let left = postorderTraverse(tree.left, params, interactions);
+  let right = postorderTraverse(tree.right, params, interactions);
 
     // These will be used when we propagate messages in the forward pass later
   let leftKernel = independenceMtxExp(tree.age-left.age, params);

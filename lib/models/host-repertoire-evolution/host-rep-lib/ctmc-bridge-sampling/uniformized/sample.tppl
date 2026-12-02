@@ -24,7 +24,6 @@ function sampleUniformizedBridge(
   startAge: Real,
   finalAge: Real,
   host: Int,
-  nodeLabel: Int,
   embeddedQMatrix: EmbeddedMarkovChainMatrix
 ) => UniformizedBridgeResult {
   let branchLength = startAge - finalAge;
