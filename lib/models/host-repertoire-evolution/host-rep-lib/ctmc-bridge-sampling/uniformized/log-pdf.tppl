@@ -1,5 +1,5 @@
 import "../../container-types.tppl"
-import "../forward-sim/log-pdf.tppl"
+import "../forward-log-pdf.tppl"
 
 function endCondLogPdf(
   startState: Int,

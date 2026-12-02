@@ -1,4 +1,4 @@
-import "../../container-types.tppl"
+import "../container-types.tppl"
 
 function ctmcForwardLogPdf(
   startState: Int,

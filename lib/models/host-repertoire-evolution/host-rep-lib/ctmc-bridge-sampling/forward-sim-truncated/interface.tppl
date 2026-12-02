@@ -1,8 +1,7 @@
 import "../../container-types.tppl"
 
 import "sample.tppl"
-import "log-pdf.tppl"
-import "../forward-sim/log-pdf.tppl"
+import "../forward-log-pdf.tppl"
 
 function ctmcForwardSimTruncated(
   startState: Int,
