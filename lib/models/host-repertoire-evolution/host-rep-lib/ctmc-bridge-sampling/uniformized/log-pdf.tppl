@@ -3,7 +3,6 @@ import "../forward-log-pdf.tppl"
 
 function endCondLogPdf(
   startState: Int,
-  finalState: Int,
   startAge: Real,
   finalAge: Real,
   eventSeq: Event[],
@@ -11,7 +10,7 @@ function endCondLogPdf(
   totalTransProb: Real
 ) => Real {
   let pathDensity = ctmcForwardLogPdf(
-    startState, finalState, startAge, finalAge, eventSeq, embeddedQMatrix
+    startState, startAge, finalAge, eventSeq, embeddedQMatrix
   );
   return pathDensity - log(totalTransProb);
 }

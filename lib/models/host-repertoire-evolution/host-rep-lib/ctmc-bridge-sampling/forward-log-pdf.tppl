@@ -2,21 +2,19 @@ import "../container-types.tppl"
 
 function ctmcForwardLogPdf(
   startState: Int,
-  finalState: Int,
   startAge: Real,
   finalAge: Real,
   eventSeq: Event[],
   embeddedQMatrix: EmbeddedMarkovChainMatrix
 ) => Real {
   return ctmcForwardDensityRec(
-    1, startState, finalState, startAge, finalAge, eventSeq, embeddedQMatrix
+    1, startState, startAge, finalAge, eventSeq, embeddedQMatrix
   );
 }
 
 function ctmcForwardDensityRec(
   nextIndex: Int,
   currState: Int,
-  finalState: Int,
   currAge: Real,
   finalAge: Real,
   eventSeq: Event[],
@@ -36,7 +34,6 @@ function ctmcForwardDensityRec(
     return log(thisRate) - timePassed * outRate + ctmcForwardDensityRec(
       nextIndex + 1,
       nextState,
-      finalState,
       nextAge,
       finalAge,
       eventSeq,

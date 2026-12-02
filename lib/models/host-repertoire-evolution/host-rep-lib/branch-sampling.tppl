@@ -8,10 +8,8 @@ function sampleBranch(
   startAge: Real,
   finalAge: Real,
   nHosts: Int,
-  nodeLabel: Int,
   modelParams: ModelParams,
-  branchKernel: Matrix[Real],
-  hostSampleAndLogPdf: Function(Int, Int, Real, Real, Int, Int, EmbeddedMarkovChainMatrix, Matrix[Real]) => BridgeWithDensity
+  hostSampleAndLogPdf: Function(Int, Int, Real, Real, Int, EmbeddedMarkovChainMatrix) => BridgeWithDensity
 ) => WeightedBranchSample {
   // Sample the events per host
   let unorderedBranch = sampleUnorderedBranch(
@@ -20,9 +18,7 @@ function sampleBranch(
     startAge,
     finalAge,
     nHosts,
-    nodeLabel,
     modelParams.embeddedQMatrix,
-    branchKernel,
     hostSampleAndLogPdf
   );
 
@@ -34,7 +30,7 @@ function sampleBranch(
 
   // Calculate the likelihood of the path under the full model
   let logModelDensity = fullModelWeight(
-    1, startRep, finalRep, startAge, finalAge, orderedEvents, nEvents, nHosts, modelParams
+    1, startRep, startAge, finalAge, orderedEvents, nEvents, nHosts, modelParams
   );
   return WeightedBranchSample {
     history = orderedEvents,
@@ -53,10 +49,8 @@ function sampleUnorderedBranch(
   startAge: Real,
   finalAge: Real,
   nHosts: Int,
-  nodeLabel: Int,
   embeddedQMatrix: EmbeddedMarkovChainMatrix,
-  branchKernel : Matrix[Real],
-  sampleLogPdfHost: Function(Int, Int, Real, Real, Int, Int, EmbeddedMarkovChainMatrix, Matrix[Real]) => BridgeWithDensity
+  sampleLogPdfHost: Function(Int, Int, Real, Real, Int, EmbeddedMarkovChainMatrix) => BridgeWithDensity
 ) => UnorderedBranch {
   // Note that startAge > finalAge since the tree is moving forwards in time
   return fold(
@@ -67,9 +61,7 @@ function sampleUnorderedBranch(
         startAge,
         finalAge,
         hostIndex,
-        nodeLabel,
-        embeddedQMatrix,
-        branchKernel
+        embeddedQMatrix
       );
       return UnorderedBranch {
         bridges = cons(bridgeLogPdf.bridge, acc.bridges),

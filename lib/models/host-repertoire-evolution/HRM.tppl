@@ -2,7 +2,6 @@ import "host-rep-lib/container-types.tppl"
 import "host-rep-lib/helpers.tppl"
 import "host-rep-lib/belief-propagation.tppl"
 import "host-rep-lib/dist-helpers.tppl"
-import "host-rep-lib/full-model.tppl"
 import "host-rep-lib/branch-sampling.tppl"
 
 // Select the way you want to sample branches from the independence model
@@ -33,13 +32,13 @@ model function hostRepertoireModel(
     embeddedQMatrix = embeddedQMatrix
   };
 
-  let postorderTree = postorderTraverse(symbiontTree, globalParams, interactions, nHosts);
+  let postorderTree = postorderTraverse(symbiontTree, globalParams, interactions);
 
   // Sample the root. We assume in both the independence and full model
   // that we have a flat prior on the root
   let rootPrior = mtxCreate(nHosts, 3, rep(3 * nHosts, 1.));
   let rootSamplingProb = mtxElemMul(postorderTree.outMsg, rootPrior);
-  let rootRep = suggestNodeRep(rootSamplingProb, nHosts, postorderTree.label);
+  let rootRep = suggestNodeRep(rootSamplingProb, nHosts);
   
   weight bool2real(isValidRep(rootRep));
   resample;
@@ -79,7 +78,7 @@ model function hostRepertoireModel(
 }
 
 function suggestNodeRep(
-  msg: Matrix[Real], nHosts: Int, nodeLabel: Int
+  msg: Matrix[Real], nHosts: Int
 ) => Int[] {
   return sapply(
     1 to nHosts,
@@ -111,9 +110,7 @@ function sampleTreeHistory(
       parentAge,
       tree.age,
       nHosts,
-      tree.label,
       modelParams,
-      branchKernel,
       ctmcUniformized
     );
 
@@ -126,7 +123,7 @@ function sampleTreeHistory(
     }];
   } else {
     let samplingProb = mtxElemMul(tree.outMsg, preorderMsg);
-    let rep = suggestNodeRep(samplingProb, nHosts, tree.label);
+    let rep = suggestNodeRep(samplingProb, nHosts);
     // Verify that the sampled repertoire is valid
     weight bool2real(isValidRep(rep));
     resample;
@@ -139,10 +136,8 @@ function sampleTreeHistory(
       parentAge,
       tree.age,
       nHosts,
-      tree.label,
       modelParams,
-      branchKernel,
-      ctmcForwardSimTruncated
+      ctmcUniformized
     );
 
     // Weight the program by the importance ratio

@@ -9,14 +9,11 @@ function ctmcForwardSimTruncated(
   startAge: Real,
   finalAge: Real,
   host: Int,
-  nodeLabel: Int,
-  embeddedQMatrix: EmbeddedMarkovChainMatrix,
-  matExpCache: Matrix[Real] // Not used here
+  embeddedQMatrix: EmbeddedMarkovChainMatrix
 ) => BridgeWithDensity {
-  let bridge = forwardSimBridgeSample(startState, finalState, startAge, finalAge, host, nodeLabel, embeddedQMatrix);
+  let bridge = forwardSimBridgeSample(startState, finalState, startAge, finalAge, host, embeddedQMatrix);
   let logPdf = ctmcForwardLogPdf(
     startState,
-    finalState,
     startAge,
     finalAge,
     bridge,

@@ -28,14 +28,13 @@ function forwardSimBridgeSample(
   startAge: Real,
   finalAge: Real,
   host: Int,
-  nodeLabel: Int,
   embeddedQMatrix: EmbeddedMarkovChainMatrix
 ) => Event[] {
   let rate = embeddedQMatrix.totalRates[startState + 1];
   let remaining = startAge - finalAge;
   assume hasEvent ~ Bernoulli(1.0 - exp(-rate * remaining));
   let result = firstSegment(
-    hasEvent, startState, finalState, startAge, finalAge, host, nodeLabel, embeddedQMatrix
+    hasEvent, startState, finalState, startAge, finalAge, host, embeddedQMatrix
   );
   weight bool2real(result.success);
   resample;
@@ -49,14 +48,13 @@ function firstSegment(
   startAge: Real,
   finalAge: Real,
   host: Int,
-  nodeLabel: Int,
   embeddedQMatrix: EmbeddedMarkovChainMatrix
 ) => ForwardSimResult {
   if hasEvent {
     let rate = embeddedQMatrix.totalRates[startState + 1];
     let t = sampleTruncExp(rate, startAge - finalAge);
     return sampleEventRec(
-      startState, finalState, startAge - t, finalAge, host, nodeLabel, embeddedQMatrix
+      startState, finalState, startAge - t, finalAge, host, embeddedQMatrix
     );
   } else {
     return ForwardSimResult { events = [], success = (startState == finalState) };
@@ -69,7 +67,6 @@ function sampleEventRec(
   eventAge: Real,
   finalAge: Real,
   host: Int,
-  nodeLabel: Int,
   embeddedQMatrix: EmbeddedMarkovChainMatrix
 ) => ForwardSimResult {
   let param = embeddedQMatrix.transitionProbs[currentState + 1];
@@ -81,7 +78,7 @@ function sampleEventRec(
   if hasEvent {
     let t = sampleTruncExp(rate, remaining);
     let rest = sampleEventRec(
-      nextState, finalState, eventAge - t, finalAge, host, nodeLabel, embeddedQMatrix
+      nextState, finalState, eventAge - t, finalAge, host, embeddedQMatrix
     );
     return ForwardSimResult { events = cons(event, rest.events), success = rest.success };
   } else {
