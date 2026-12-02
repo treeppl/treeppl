@@ -1,4 +1,3 @@
-import "stdlib::math.mc"
 import "helpers.tppl"
 import "container-types.tppl"
 /*

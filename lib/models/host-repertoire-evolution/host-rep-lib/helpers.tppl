@@ -53,8 +53,6 @@ function nestSeqToMtx(ns : Real[][]) => Matrix[Real] {
   return mtxCreate(n, m, paste0(ns));
 }
 
-function is2(x: Int) => Bool { return x == 2; }
-
 function compAge(left: Event, right: Event) => Int {
   if (right.eventTime != right.eventTime) {
     return -1;
