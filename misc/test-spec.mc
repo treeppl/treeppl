@@ -106,23 +106,23 @@ testMain [substituter] directories location (lam api.
     , "--particles 2 -m smc-apf --cps partial --resample likelihood"
     , "--particles 2 -m smc-apf --cps partial --resample align"
     , "--particles 2 -m smc-apf --cps partial --resample align --debug-phases"
-    , "--iterations 2 -m mcmc-trace"
-    , "--iterations 2 -m mcmc-trace --debug-phases"
-    , "--iterations 2 -m mcmc-naive"
-    , "--iterations 2 -m mcmc-naive --debug-phases"
-    , "--iterations 2 -m mcmc --cps none"
-    , "--iterations 2 -m mcmc --debug-mcmc --cps none"
-    , "--iterations 2 -m mcmc --debug-mcmc --align --cps none"
-    , "--iterations 2 -m mcmc --debug-mcmc --align --cps full"
-    , "--iterations 2 -m mcmc --debug-mcmc --align --cps partial"
-    , "--iterations 2 -m mcmc --debug-mcmc --align --cps full --incremental-printing"
-    , "--iterations 2 -m mcmc --debug-mcmc --align --cps none --data-augmentation 1"
-    , "--iterations 2 -m mcmc --debug-mcmc --align --cps full --data-augmentation 1"
-    , "--iterations 2 -m mcmc --debug-mcmc --align --cps full --data-augmentation 1 --incremental-printing"
+    , "--iterations 2 -m mcmc-trace --max-init-rs 10000"
+    , "--iterations 2 -m mcmc-trace --debug-phases --max-init-rs 10000"
+    , "--iterations 2 -m mcmc-naive --max-init-rs 10000"
+    , "--iterations 2 -m mcmc-naive --debug-phases --max-init-rs 10000"
+    , "--iterations 2 -m mcmc --cps none --max-init-rs 10000"
+    , "--iterations 2 -m mcmc --debug-mcmc --cps none --max-init-rs 10000"
+    , "--iterations 2 -m mcmc --debug-mcmc --align --cps none --max-init-rs 10000"
+    , "--iterations 2 -m mcmc --debug-mcmc --align --cps full --max-init-rs 10000"
+    , "--iterations 2 -m mcmc --debug-mcmc --align --cps partial --max-init-rs 10000"
+    , "--iterations 2 -m mcmc --debug-mcmc --align --cps full --incremental-printing --max-init-rs 10000"
+    , "--iterations 2 -m mcmc --debug-mcmc --align --cps none --data-augmentation 1 --max-init-rs 10000"
+    , "--iterations 2 -m mcmc --debug-mcmc --align --cps full --data-augmentation 1 --max-init-rs 10000"
+    , "--iterations 2 -m mcmc --debug-mcmc --align --cps full --data-augmentation 1 --incremental-printing --max-init-rs 10000"
     , "--particles 2 --iterations 2 -m pmcmc-pimh --cps full --debug-phases"
     , "--particles 2 --iterations 2 -m pmcmc-pimh --cps partial"
-    , "--iterations 2 -m mcmc-graph"
-    , "--iterations 2 -m mcmc-graph --debug-phases"
+    , "--iterations 2 -m mcmc-graph --max-init-rs 10000"
+    , "--iterations 2 -m mcmc-graph --debug-phases --max-init-rs 10000"
     ]) in
   let allModesWith = lam run. map (lam x. (x.1, run)) modes in
   let someModesWith = lam required. lam run.
@@ -214,7 +214,7 @@ testMain [substituter] directories location (lam api.
   let pigeonsCompile = api.midStep
     { tag = "pigeons-compile"
     , uses = []
-    , cmd = "%t %f --output %o --method mcmc --pigeons --pigeons-explore-steps 2 --incremental-printing"
+    , cmd = "%t %f --output %o --method mcmc --pigeons --pigeons-explore-steps 2 --incremental-printing --max-init-rs 10000"
     } in
   let pigeonsRun = api.midStep
     { tag = "pigeons-run"
