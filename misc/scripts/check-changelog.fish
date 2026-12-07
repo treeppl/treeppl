@@ -139,6 +139,7 @@ set -l extraPRs (string match --invert --entire -- --offline $argv)
 
 addRepo miking https://github.com/miking-lang/miking.git
 addRepo dppl https://github.com/miking-lang/miking-dppl.git
+addRepo treeppl https://github.com/treeppl/treeppl.git
 
 echo 
 splitOffBullets (begin; unmentionedPRs $startDate $repoDir/../CHANGELOG.md $repoDir/scripts/(status basename); string join \n -- $extraPRs; end) | formatLinks
