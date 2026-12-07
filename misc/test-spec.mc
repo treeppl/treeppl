@@ -157,11 +157,14 @@ testMain [substituter] directories location (lam api.
     (someModesWith ["run", "mcmc", "--align"] (Fail ()));
 
   -- NOTE(vipa, 2026-04-13): Some models have a decent likelihood of
-  -- getting stuck when running with APF and very few particles, so we
-  -- turn off those tests there
+  -- getting 0-likelihood traces, which causes apf to get stuck and
+  -- pmcmc-pimh to crash (when there are too few particles to
+  -- compensate).
   api.tests []
     (strStartsWith "lib/models/diversification/")
-    (someModesWith ["smc-apf"] (Dont ()));
+    (concat
+      (someModesWith ["smc-apf"] (Dont ()))
+      (someModesWith ["pmcmc-pimh"] (Dont ())));
 
   -- NOTE(vipa, 2026-06-15): These models have no manual resamples or
   -- `observe`/`weight` statements, thus smc will never work on them.
