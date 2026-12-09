@@ -584,7 +584,8 @@ lang TreePPLCompile
   | CategoricalExprTppl d ->
     TmDist {
       dist = DCategorical {
-        p = compileExprTppl context d.probs
+        p = compileExprTppl context d.probs,
+        base = 0
       },
       ty = tyunknown_,
       info = d.info
