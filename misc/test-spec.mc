@@ -139,29 +139,42 @@ testMain [substituter] directories location (lam api.
     (strContains "-lib/")
     (allModesWith (Dont ()));
 
-  -- NOTE(vipa, 2026-05-06): These tests either have no `assume`s (and
-  -- thus no aligned `assume`s) or are written in such a way that our
-  -- current alignment analysis marks all `assume`s as unaligned
+  -- NOTE(vipa, 2026-05-06): These tests have no `assume`s, which
+  -- makes every MCMC method exit with an error, aligned or not
+  let noAssumeModels =
+    [ "lib/models/lang/anonymous.tppl"
+    , "lib/models/lang/externals.tppl"
+    , "lib/models/lang/hello.tppl"
+    , "lib/models/lang/matrix-tests.tppl"
+    , "lib/models/lang/mini-mat-test.tppl"
+    , "lib/models/lang/tensors.tppl"
+    ] in
+  api.tests []
+    (elem noAssumeModels)
+    (concat
+      (someModesWith ["run", "mcmc"] (Fail ()))
+      (someModesWith ["run", "mcmc-trace"] (Fail ())));
+
+  -- NOTE(vipa, 2026-05-06): These tests are written in such a way
+  -- that our current alignment analysis marks all `assume`s as
+  -- unaligned
   api.tests []
     (elem
-      [ "lib/models/lang/anonymous.tppl"
-      , "lib/models/lang/externals.tppl"
-      , "lib/models/lang/hello.tppl"
-      , "lib/models/lang/matrix-tests.tppl"
-      , "lib/models/lang/mini-mat-test.tppl"
-      , "lib/models/lang/tensors.tppl"
-      , "lib/models/tree-inference/tree_inference_pruning_scaled.tppl"
+      [ "lib/models/tree-inference/tree_inference_pruning_scaled.tppl"
       , "lib/models/tree-inference/tree_inference_pruning.tppl"
       , "lib/models/tree-inference/tree_inference.tppl"
       ])
     (someModesWith ["run", "mcmc", "--align"] (Fail ()));
 
   -- NOTE(vipa, 2026-04-13): Some models have a decent likelihood of
-  -- getting stuck when running with APF and very few particles, so we
-  -- turn off those tests there
+  -- getting 0-likelihood traces, which causes apf to get stuck and
+  -- pmcmc-pimh to crash (when there are too few particles to
+  -- compensate).
   api.tests []
     (strStartsWith "lib/models/diversification/")
-    (someModesWith ["smc-apf"] (Dont ()));
+    (concat
+      (someModesWith ["smc-apf"] (Dont ()))
+      (someModesWith ["pmcmc-pimh"] (Dont ())));
 
   -- NOTE(vipa, 2026-06-15): These models have no manual resamples or
   -- `observe`/`weight` statements, thus smc will never work on them.
@@ -232,6 +245,12 @@ testMain [substituter] directories location (lam api.
   api.tests []
     (and (strStartsWith "lib/models/") (strEndsWith ".tppl"))
     (map (lam x. (x, Succ ())) pigeonsTests);
+
+  -- Pigeons uses mcmc, which exits with an
+  -- error on models without `assume`s (see `noAssumeModels` above)
+  api.tests []
+    (elem noAssumeModels)
+    [(pigeonsRun, Fail ()), (pigeonsCheckSamples, Dont ())];
 
   -- NOTE(vipa, 2026-05-06): Some models have additional library files
   -- in a `-lib` folder, do not test them as though they were models.

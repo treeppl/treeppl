@@ -22,6 +22,8 @@ include "mexpr/generate-utest.mc"
 include "mexpr/uncurried.mc"
 include "ocaml/mcore.mc"
 include "ocaml/compile.mc"
+include "ocaml/external-includes.mc"
+include "mi-stats::stats.ext-ocaml.mc"
 
 include "sys.mc"
 
@@ -562,8 +564,8 @@ lang TreePPLCompile
   | BetaExprTppl d ->
     TmDist {
       dist = DBeta {
-        a = compileExprTppl context d.a,
-        b = compileExprTppl context d.b
+        alpha = compileExprTppl context d.alpha,
+        beta = compileExprTppl context d.beta
       },
       ty = tyunknown_,
       info = d.info
@@ -573,7 +575,7 @@ lang TreePPLCompile
     TmDist {
       dist = DBinomial {
         n = compileExprTppl context d.n,
-        p = compileExprTppl context d.prob
+        theta = compileExprTppl context d.prob
       },
       ty = tyunknown_,
       info = d.info
@@ -582,16 +584,17 @@ lang TreePPLCompile
   | CategoricalExprTppl d ->
     TmDist {
       dist = DCategorical {
-        p = compileExprTppl context d.probs
+        p = compileExprTppl context d.probs,
+        base = 0
       },
       ty = tyunknown_,
       info = d.info
   }
 
-  | Chi2ExprTppl d ->
+  | ChiSquareExprTppl d ->
     TmDist {
-      dist = DChi2 {
-        df = compileExprTppl context d.df
+      dist = DChiSquare {
+        nu = compileExprTppl context d.nu
       },
       ty = tyunknown_,
       info = d.info
@@ -618,7 +621,7 @@ lang TreePPLCompile
   | ExponentialExprTppl d ->
     TmDist {
       dist = DExponential {
-        rate = compileExprTppl context d.rate
+        beta = compileExprTppl context d.beta
       },
       ty = tyunknown_,
       info = d.info
@@ -628,15 +631,15 @@ lang TreePPLCompile
     TmDist {
       dist = DGamma {
         k = compileExprTppl context d.shape,
-        theta = compileExprTppl context d.scale
+        rate = compileExprTppl context d.rate
       },
       ty = tyunknown_,
       info = d.info
     }
 
-  | GaussianExprTppl d ->
+  | NormalExprTppl d ->
     TmDist {
-      dist = DGaussian {
+      dist = DNormal {
         mu = compileExprTppl context d.mean,
         sigma = compileExprTppl context d.dev
       },
@@ -666,7 +669,7 @@ lang TreePPLCompile
   | PoissonExprTppl d ->
     TmDist {
       dist = DPoisson {
-        lambda = compileExprTppl context d.rate
+        lambda = compileExprTppl context d.lambda
       },
       ty = tyunknown_,
       info = d.info
@@ -675,18 +678,18 @@ lang TreePPLCompile
   | UniformExprTppl d ->
     TmDist {
       dist = DUniform {
-        a = compileExprTppl context d.a,
-        b = compileExprTppl context d.b
+        alpha = compileExprTppl context d.alpha,
+        beta = compileExprTppl context d.beta
       },
       ty = tyunknown_,
       info = d.info
   }
 
-  | UniformDiscreteExprTppl d ->
+  | DiscreteRangeExprTppl d ->
     TmDist {
-      dist = DUniformDiscrete {
-        a = compileExprTppl context d.a,
-        b = compileExprTppl context d.b
+      dist = DDiscreteRange {
+        lower = compileExprTppl context d.lower,
+        upper = compileExprTppl context d.upper
       },
       ty = tyunknown_,
       info = d.info
@@ -1137,7 +1140,6 @@ lang TreePPLThings = TreePPLAst + TreePPLCompile
       let x = strSplit "\n" x.stdout in
       filter (lam s. not (null s)) x in
     -- Compiler libraries (these should *not* be in scope in the program)
-    match includeFileExn "." "stdlib::ext/dist-ext.mc" loader with (distEnv, loader) in
     match includeFileExn "." "stdlib::ext/math-ext.mc" loader with (mathEnv, loader) in
     match includeFileExn "." "stdlib::ext/mat-ext.mc" loader with (matrixEnv, loader) in
     match includeFileExn "." "stdlib::json.mc" loader with (jsonEnv, loader) in
@@ -1262,7 +1264,9 @@ let compileTpplToExecutable = lam frontend. lam transformations. lam mkInference
     sysChmodWriteAccessFile frontend.output;
     res.cleanup ();
     frontend.output in
-  let hooks = mkEmptyHooks ocamlCompile in
+  let hooks =
+    { mkEmptyHooks ocamlCompile with
+      externalImpls = mapUnion globalExternalImplsMap miStatsExtMap } in
   let ast = deadcodeElimination ast in
   endPhaseStatsExpr log "deadcode-elimination" ast;
   let ast = lowerAll ast in
