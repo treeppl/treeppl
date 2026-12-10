@@ -1,6 +1,6 @@
 /*
  * Node repertoire sampling density
- */ 
+ */
 
 function getRepertoireSamplingDensity(x: Int[], samplingProb: Matrix[Real]) => Real {
   return seqSumReal(sapplyi(
