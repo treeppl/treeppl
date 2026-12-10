@@ -1140,7 +1140,6 @@ lang TreePPLThings = TreePPLAst + TreePPLCompile
       let x = strSplit "\n" x.stdout in
       filter (lam s. not (null s)) x in
     -- Compiler libraries (these should *not* be in scope in the program)
-    match includeFileExn "." "stdlib::ext/dist-ext.mc" loader with (distEnv, loader) in
     match includeFileExn "." "stdlib::ext/math-ext.mc" loader with (mathEnv, loader) in
     match includeFileExn "." "stdlib::ext/mat-ext.mc" loader with (matrixEnv, loader) in
     match includeFileExn "." "stdlib::json.mc" loader with (jsonEnv, loader) in

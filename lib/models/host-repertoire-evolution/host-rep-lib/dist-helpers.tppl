@@ -1,4 +1,3 @@
-import "stdlib::ext/dist-ext.mc"
 import "helpers.tppl"
 /*
  * Log-PDFs for distributions used
