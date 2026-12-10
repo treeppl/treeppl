@@ -163,6 +163,19 @@ testMain [substituter] directories location (lam api.
     (strStartsWith "lib/models/diversification/")
     (someModesWith ["smc-apf"] (Dont ()));
 
+  -- NOTE(ed, 2026-12-10): It is difficult to find a starting
+  -- point with positive probability using rejection sampling
+  -- for these models.
+  api.tests []
+    (strStartsWith "lib/models/host-repertoire-evolution/")
+    (foldl concat []
+      [ someModesWith ["mcmc-trace"] (Dont ())
+      , someModesWith ["mcmc-naive"] (Dont ())
+      , someModesWith ["mcmc"] (Dont ())
+      , someModesWith ["mcmc-graph"] (Dont ())
+      ]
+    );
+
   -- NOTE(vipa, 2026-06-15): These models have no manual resamples or
   -- `observe`/`weight` statements, thus smc will never work on them.
   api.tests []
@@ -186,8 +199,7 @@ testMain [substituter] directories location (lam api.
   api.tests []
     (elem
       [ "lib/models/diversification/crbd_analytical.tppl"
-      , "lib/models/host-repertoire-evolution/flat-root-prior-HRM.tppl"
-      , "lib/models/host-repertoire-evolution/subroot-HRM.tppl"
+      , "lib/models/host-repertoire-evolution/HRM.tppl"
       , "lib/models/lang/coin.tppl"
       , "lib/models/lang/poly.tppl"
       , "lib/models/metabarcoding/optmodel.tppl"
@@ -237,6 +249,13 @@ testMain [substituter] directories location (lam api.
   -- in a `-lib` folder, do not test them as though they were models.
   api.tests []
     (strContains "-lib/")
+    (map (lam x. (x, Dont ())) pigeonsTests);
+  --
+  -- NOTE(ed, 2026-12-10): It is difficult to find a starting
+  -- point with positive probability using rejection sampling
+  -- for these models.
+  api.tests []
+    (strStartsWith "lib/models/host-repertoire-evolution/")
     (map (lam x. (x, Dont ())) pigeonsTests);
 
   ()
