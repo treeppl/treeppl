@@ -1,0 +1,23 @@
+import "../../container-types.tppl"
+
+import "sample.tppl"
+import "../forward-log-pdf.tppl"
+
+function ctmcForwardSimTruncated(
+  startState: Int,
+  finalState: Int,
+  startAge: Real,
+  finalAge: Real,
+  host: Int,
+  embeddedQMatrix: EmbeddedMarkovChainMatrix
+) => BridgeWithDensity {
+  let bridge = forwardSimBridgeSample(startState, finalState, startAge, finalAge, host, embeddedQMatrix);
+  let logPdf = ctmcForwardLogPdf(
+    startState,
+    startAge,
+    finalAge,
+    bridge,
+    embeddedQMatrix
+  );
+  return BridgeWithDensity { bridge = bridge, logPdf = logPdf };
+}
