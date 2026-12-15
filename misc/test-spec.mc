@@ -199,7 +199,6 @@ testMain [substituter] directories location (lam api.
   api.tests []
     (elem
       [ "lib/models/diversification/crbd_analytical.tppl"
-      , "lib/models/host-repertoire-evolution/HRM.tppl"
       , "lib/models/lang/coin.tppl"
       , "lib/models/lang/poly.tppl"
       , "lib/models/metabarcoding/optmodel.tppl"
