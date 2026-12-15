@@ -1,0 +1,23 @@
+import "../../container-types.tppl"
+
+import "sample.tppl"
+import "log-pdf.tppl"
+
+function ctmcUniformized(
+  startState: Int,
+  finalState: Int,
+  startAge: Real,
+  finalAge: Real,
+  host: Int,
+  embeddedQMatrix: EmbeddedMarkovChainMatrix
+) => BridgeWithDensity {
+  let result = sampleUniformizedBridge(
+      startState, finalState, startAge, finalAge,
+      host, embeddedQMatrix
+  );
+  let logPdf = endCondLogPdf(
+      startState, startAge, finalAge,
+      result.bridge, embeddedQMatrix, result.totalProb
+  );
+  return BridgeWithDensity { bridge = result.bridge, logPdf = logPdf };
+}

@@ -1,0 +1,16 @@
+import "../../container-types.tppl"
+import "../forward-log-pdf.tppl"
+
+function endCondLogPdf(
+  startState: Int,
+  startAge: Real,
+  finalAge: Real,
+  eventSeq: Event[],
+  embeddedQMatrix: EmbeddedMarkovChainMatrix,
+  totalTransProb: Real
+) => Real {
+  let pathDensity = ctmcForwardLogPdf(
+    startState, startAge, finalAge, eventSeq, embeddedQMatrix
+  );
+  return pathDensity - log(totalTransProb);
+}

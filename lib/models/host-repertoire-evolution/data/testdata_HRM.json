@@ -1,0 +1,71 @@
+{
+  "symbiontTree": {
+    "__constructor__": "Node",
+    "__data__": {
+      "label": 5,
+      "age": 1.0,
+      "left": {
+        "__constructor__": "Node",
+        "__data__": {
+          "label": 4,
+          "age": 0.5,
+          "left": {
+            "__constructor__": "Leaf",
+            "__data__": {
+              "label": 1,
+              "age": 0.0
+            }
+          },
+          "right": {
+            "__constructor__": "Leaf",
+            "__data__": {
+              "label": 2,
+              "age": 0.0
+            }
+          }
+        }
+      },
+      "right": {
+        "__constructor__": "Leaf",
+        "__data__": {
+          "label": 3,
+          "age": 0.0
+        }
+      }
+    }
+  },
+  "interactions": [
+    [
+      0,
+      0,
+      2
+    ],
+    [
+      2,
+      1,
+      0
+    ],
+    [
+      2,
+      2,
+      0
+    ]
+  ],
+  "hostDistances": [
+    [
+      0.0,
+      0.8,
+      2.0
+    ],
+    [
+      0.8,
+      0.0,
+      2.0
+    ],
+    [
+      2.0,
+      2.0,
+      0.0
+    ]
+  ]
+}

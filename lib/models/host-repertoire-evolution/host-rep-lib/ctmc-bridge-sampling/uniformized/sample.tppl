@@ -1,0 +1,164 @@
+import "../../container-types.tppl"
+import "../../special-mtxExp.tppl"
+
+/*
+ * Sample a CTMC bridge using the uniformized CTMC (Hobolth & Stone 2009)
+ * This draws a unweigthed sample from the bridge distribution
+ */
+
+type MatrixPowersAcc = MatrixPowersAcc { last: Matrix[Real], powers: Matrix[Real][] }
+
+type UniformizedBridgeResult = UniformizedBridgeResult { bridge: Event[], totalProb: Real }
+
+function uniformizedTotalProb(
+  startState: Int, finalState: Int, branchLength: Real, embeddedQMatrix: EmbeddedMarkovChainMatrix
+) => Real {
+  let kernel = independenceMtxExp(branchLength, embeddedQMatrix.params);
+  let raw = mtxGet(startState + 1, finalState + 1, kernel);
+  return max(0.0, raw);
+}
+
+function sampleUniformizedBridge(
+  startState: Int,
+  finalState: Int,
+  startAge: Real,
+  finalAge: Real,
+  host: Int,
+  embeddedQMatrix: EmbeddedMarkovChainMatrix
+) => UniformizedBridgeResult {
+  let branchLength = startAge - finalAge;
+  let maxRate = dominatingRate(embeddedQMatrix);
+  let pMat = uniformizedKernel(embeddedQMatrix, maxRate);
+  let maxRateT = maxRate * branchLength;
+
+  let totalProb = uniformizedTotalProb(startState, finalState, branchLength, embeddedQMatrix);
+
+
+  assume u ~ Uniform(0.0, totalProb);
+  let n = sampleJumpCountRec(u, 0, 0.0, maxRateT, pMat, mtxCreateId(3), startState, finalState);
+
+  let powers = matrixPowers(pMat, n);
+  let interiorStates = sampleJumpChain(n, startState, finalState, pMat, powers);
+  let states = paste0([[startState], interiorStates, [finalState]]);
+
+  // The intermediate time points is the order statistic of n uniforms
+  let offsets = qSort(compRealAsc, repDraw(n, Uniform(0.0, branchLength)));
+
+  let bridge = buildUniformizedEvents(states, offsets, n, startAge, host);
+  return UniformizedBridgeResult { bridge = bridge, totalProb = totalProb };
+}
+
+function dominatingRate(embeddedQMatrix: EmbeddedMarkovChainMatrix) => Real {
+  return fold(
+    max,
+    0.0,
+    embeddedQMatrix.totalRates
+  );
+}
+
+// pMat = I + Q / Lambda, the uniformized DTMC transition matrix
+function uniformizedKernel(embeddedQMatrix: EmbeddedMarkovChainMatrix, maxRate: Real) => Matrix[Real] {
+  return mtxAdd(mtxCreateId(3), mtxSclrMul(1.0 / maxRate, embeddedQMatrix.qMatrix));
+}
+
+function compRealAsc(left: Real, right: Real) => Int {
+  if left < right {
+    return -1;
+  } else {
+    if left > right {
+      return 1;
+    } else {
+      return 0;
+    }
+  }
+}
+
+// Sample n (the number of jumps) by inverse-transform sampling
+// from the closed form pmf:
+//
+// p(n | X(0) = a, X(T) = b) = poisson(n; eta * T) P^n[a, b] / exp(Q T)[a, b]
+//
+// where P  is the uniformized rate matrix P = I + eta^{-1} Q. 
+//
+// We set an upper limit on the number of iterations (maxN) to ensure that 
+// we do not loop forever. In cases of conservative evolution we should never hit this
+function sampleJumpCountRec(
+  u: Real, n: Int, cumWeight: Real, maxRateT: Real, pMat: Matrix[Real], pMatN: Matrix[Real], a: Int, b: Int
+) => Int {
+  let maxN = 1000000;
+  let poissonMass = pmf(n, Poisson(maxRateT));
+  let pAB = mtxGet(a + 1, b + 1, pMatN);
+  let newCumWeight = cumWeight + poissonMass * pAB;
+  if newCumWeight >= u {
+    return n;
+  } else {
+    if n >= maxN {
+      error("sampleHostHistoryUniformized: jump-count sampling exceeded maxN");
+    }
+    let nextPMatN = mtxMul(pMatN, pMat);
+    return sampleJumpCountRec(u, n + 1, newCumWeight, maxRateT, pMat, nextPMatN, a, b);
+  }
+}
+
+type JumpChainAcc = JumpChainAcc { states: Int[], prev: Int }
+
+// Sample the jump chain via the forwards backward algorithm
+function sampleJumpChain(
+  n: Int, startState: Int, finalState: Int, pMat: Matrix[Real], powers: Matrix[Real][]
+) => Int[] {
+  let stepCount = maxInt(n - 1, 0);
+  let ks = repApply(stepCount, function(idx: Int) => Int { return idx; });
+  let result = fold(
+    function(acc: JumpChainAcc, k: Int) => JumpChainAcc {
+      let remaining = n - k;
+      let pMatRemaining = powers[remaining + 1];
+      let probs = sapply(
+        0 to 2,
+        function(j: Int) => Real {
+          return mtxGet(acc.prev + 1, j + 1, pMat) * mtxGet(j + 1, finalState + 1, pMatRemaining);
+        }
+      );
+      assume xk ~ Categorical(seqNormalize(probs));
+      return JumpChainAcc { states = concat(acc.states, [xk]), prev = xk };
+    },
+    JumpChainAcc { states = [], prev = startState },
+    ks
+  );
+  return result.states;
+}
+
+function matrixPowers(pMat: Matrix[Real], maxPow: Int) => Matrix[Real][] {
+  let identity = mtxCreateId(3);
+  let result = fold(
+    function(acc: MatrixPowersAcc, unusedElem: Int) => MatrixPowersAcc {
+      let nextPow = mtxMul(acc.last, pMat);
+      return MatrixPowersAcc { last = nextPow, powers = concat(acc.powers, [nextPow]) };
+    },
+    MatrixPowersAcc { last = identity, powers = [identity] },
+    1 to maxPow
+  );
+  return result.powers;
+}
+
+function buildUniformizedEventsRec(
+  states: Int[], offsets: Real[], n: Int, startAge: Real, host: Int, k: Int
+) => Event[] {
+  if k > n {
+    return [];
+  } else {
+    let rest = buildUniformizedEventsRec(states, offsets, n, startAge, host, k + 1);
+    let fromState = states[k];
+    let toState = states[k + 1];
+    if fromState == toState {
+      return rest;
+    } else {
+      return cons(Event { eventTime = startAge - offsets[k], fromState = fromState, toState = toState, host = host }, rest);
+    }
+  }
+}
+
+function buildUniformizedEvents(
+  states: Int[], offsets: Real[], n: Int, startAge: Real, host: Int
+) => Event[] {
+  return buildUniformizedEventsRec(states, offsets, n, startAge, host, 1);
+}
