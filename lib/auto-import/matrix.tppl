@@ -1,104 +1,121 @@
-import "stdlib::common.mc"
-import "stdlib::ext/arr-ext.mc"
-import "stdlib::ext/mat-ext.mc"
+import "mi-stats::linalg.mc"
 import "./matrix.mc"
-import "./math.mc"
-import "./debug.mc"
+import "./sequence.tppl"
 
-type alias Matrix[X] = Mat[X]
+/* ----------------------------------------------------------------------
+   Matrices, implemented by `mi-stats::linalg.mc`, which documents each
+   operation. Indices are 1-based here, 0-based there. Invalid arguments
+   (e.g., mismatched dimensions) are errors that stop the program.
+   ---------------------------------------------------------------------- */
+
+type alias Matrix[X] = TpplMatrix[X]
+type alias RevRateMatrix = TpplRevRateMatrix
 
 function mtxCreate(rows : Int, cols : Int, data : Real[]) => Matrix[Real] {
-  return _mtxCreate(rows)(cols)(data);
+  return matrixCreatef(rows)(cols)(data);
 }
 
 function mtxCreateId(sideLength : Int) => Matrix[Real] {
-  return _mtxCreateId(sideLength);
+  return matrixIdentityf(sideLength);
 }
 
 function rvecCreate(cols : Int, seq : Real[]) => Matrix[Real] {
-  return _rvecCreate(cols)(seq);
+  return matrixCreatef(1)(cols)(seq);
 }
 
 function cvecCreate(rows : Int, seq : Real[]) => Matrix[Real] {
-  return _cvecCreate(rows)(seq);
+  return matrixCreatef(rows)(1)(seq);
 }
 
 function dim[X](mtx : Matrix[X]) => Int[] {
-  return [matNumRows(mtx), matNumCols(mtx)];
+  return [matrixNumRows(mtx), matrixNumCols(mtx)];
 }
 
 function mtxGet[X](row : Int, col : Int, mtx : Matrix[X]) => X {
-  return matGetExn(mtx)(row - 1)(col - 1);
+  return matrixGet(mtx)(row - 1)(col - 1);
 }
 
 function mtxRowCols[X](mtx : Matrix[X], row : Int, cols : Int[]) => Matrix[X] {
-  return matRowCols(mtx)(row)(cols);
-}
-
-function mtxSclrMul(scalar : Real, mtx : Matrix[Real]) => Matrix[Real] {
-  return matScale(scalar)(mtx);
-}
-
-function mtxAdd(a : Matrix[Real], b : Matrix[Real]) => Matrix[Real] {
-  return matAddExn(a)(b);
-}
-
-function mtxTrans(mtx : Matrix[Real]) => Matrix[Real] {
-  return matTranspose(mtx);
-}
-
-function mtxExp(mtx : Matrix[Real]) => Matrix[Real] {
-  return matExpExn(mtx);
-}
-
-function mtxMul(a : Matrix[Real], b : Matrix[Real]) => Matrix[Real] {
-  return matMulExn(a)(b);
-}
-
-function mtxElemMul(a : Matrix[Real], b : Matrix[Real]) => Matrix[Real] {
-  return matElemMulExn(a)(b);
-}
-
-function mtxElemPow(mtx : Matrix[Real], pow : Real) => Matrix[Real] {
-  return matElemPow(mtx)(pow);
-}
-
-function mtxNormalize(mtx : Matrix[Real]) => Matrix[Real] {
-  return matNormalize(mtx);
+  return matrixRowCols(mtx)(row - 1)(sapply(cols, function(c : Int) => Int { return c - 1; }));
 }
 
 function mtxGetRow[X](row : Int, mtx : Matrix[X]) => Matrix[X] {
-  return matGetRow(row)(mtx);
+  return matrixRow(mtx)(row - 1);
 }
 
-function _mtxPow(mtx : Matrix[Real], pow : Int) => Matrix[Real] {
-  if pow == 1 {
-     return mtx;
-  }
-  if mathModi(pow)(2) == 0 {
-     let halfPow = _mtxPow(mtx, pow/2);
-     return mtxMul(halfPow, halfPow);
-  }
-  return mtxMul(mtx, _mtxPow(mtx, pow-1));
+function mtxSclrMul(scalar : Real, mtx : Matrix[Real]) => Matrix[Real] {
+  return matrixScalef(scalar)(mtx);
+}
+
+function mtxAdd(a : Matrix[Real], b : Matrix[Real]) => Matrix[Real] {
+  return matrixAddf(a)(b);
+}
+
+function mtxTrans(mtx : Matrix[Real]) => Matrix[Real] {
+  return matrixTranspose(mtx);
+}
+
+function mtxExp(mtx : Matrix[Real]) => Matrix[Real] {
+  return matrixExpf(mtx);
+}
+
+function mtxMul(a : Matrix[Real], b : Matrix[Real]) => Matrix[Real] {
+  return matrixMulf(a)(b);
+}
+
+function mtxElemMul(a : Matrix[Real], b : Matrix[Real]) => Matrix[Real] {
+  return matrixElemMulf(a)(b);
+}
+
+function mtxElemPow(mtx : Matrix[Real], pow : Real) => Matrix[Real] {
+  return matrixElemPowf(mtx)(pow);
+}
+
+function mtxNormalize(mtx : Matrix[Real]) => Matrix[Real] {
+  return matrixNormalizef(mtx);
 }
 
 function mtxPow(mtx : Matrix[Real], pow : Int) => Matrix[Real] {
-  if !matIsSquare(mtx) {
-     return crash("Matrix must be square");
-  }
-  if pow < 0 {
-     return crash("Powers must be non-negative");
-  }
-  if pow == 0 {
-     return mtxCreateId(matNumRows(mtx));
-  }
-  return _mtxPow(mtx, pow);
+  return matrixPowf(mtx)(pow);
 }
 
 function mtxMean(mtx : Matrix[Real]) => Real {
-  return matMean(mtx);
+  return matrixMeanf(mtx);
+}
+
+// The sums of the rows, as a column vector.
+function mtxRowSums(mtx : Matrix[Real]) => Matrix[Real] {
+  return matrixRowSumsf(mtx);
+}
+
+type NormalizedRows = NormalizedRows {
+  normalized : Matrix[Real], // each row divided by its sum
+  logFactor : Real           // the sum of the logs of the row sums
+}
+
+function mtxNormalizeRows(mtx : Matrix[Real]) => NormalizedRows {
+  let res = matrixNormalizeRowsf(mtx);
+  return NormalizedRows {
+    normalized = _mtxPairFst(res),
+    logFactor = _mtxPairSnd(res)
+  };
 }
 
 function tapply[A, B](mtx : Matrix[A], f : Function(A)=>B) => B[] {
-  return matApplyToSeq(mtx)(f);
+  return sapply(matrixToSeq(mtx), f);
+}
+
+/* Reversible rate matrices. `revRateMatrix(q, pi)` prepares the rate
+   matrix `q`, with stationary distribution `pi`, for computing
+   transition matrices; reuse the result for all transition matrices of
+   the same `q`. It is an error unless `q` is reversible with respect to
+   `pi`, see `reversibleRateMatrixf` in `mi-stats::linalg.mc` for the
+   exact conditions and tolerances. */
+function revRateMatrix(q : Matrix[Real], pi : Real[]) => RevRateMatrix {
+  return reversibleRateMatrixf(q)(pi);
+}
+
+// The transition matrix exp(t q), for t >= 0.
+function transitionMatrix(rm : RevRateMatrix, t : Real) => Matrix[Real] {
+  return rateMatrixTransitionf(rm)(t);
 }
