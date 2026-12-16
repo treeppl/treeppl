@@ -13,21 +13,9 @@
 
   outputs = { self, nixpkgs, flake-utils, relocatable, miking, miking-dppl }:
     let
-      # Workaround: clang 21 crashes in instcombine on `complex32_modf`
-      # (owl_ndarray_maths_stub.c). Hypothesis: it is the llvm.modf intrinsic;
-      # stop clang from forming it.
-      owlClangWorkaround = final: prev: {
-        ocamlPackages = prev.ocamlPackages.overrideScope (ofinal: oprev: {
-          owl = oprev.owl.overrideAttrs (old: {
-            preBuild = (old.preBuild or "") + ''
-              export NIX_CFLAGS_COMPILE="$NIX_CFLAGS_COMPILE -fno-builtin-modf -fno-builtin-modff"
-            '';
-          });
-        });
-      };
       mkPkg = system:
         let
-          pkgs = import nixpkgs { inherit system; overlays = [ owlClangWorkaround ]; };
+          pkgs = nixpkgs.legacyPackages.${system};
           mpkgs = miking.packages.${system};
           mdpkgs = miking-dppl.packages.${system};
           treeppl-unwrapped = pkgs.callPackage ./treeppl-unwrapped.nix {
@@ -47,7 +35,7 @@
               done
               export MCORE_LIBS
             '';
-            runtimeInputs = [pkgs.ocamlPackages.findlib pkgs.ocamlPackages.owl pkgs.stdenv.cc mdpkgs.miking-dppl-lib];
+            runtimeInputs = [pkgs.ocamlPackages.findlib pkgs.stdenv.cc mdpkgs.miking-dppl-lib];
           };
         in
           rec {
@@ -56,7 +44,7 @@
             devShells.default = pkgs.mkShell {
               name = "TreePPL dev shell";
               inputsFrom = [ packages.treeppl-unwrapped ];
-              buildInputs = [ pkgs.ocamlPackages.owl pkgs.gdb pkgs.tup ];
+              buildInputs = [ pkgs.gdb pkgs.tup ];
             };
           };
     in flake-utils.lib.eachDefaultSystem mkPkg // rec {
