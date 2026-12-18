@@ -22,6 +22,9 @@ include "mexpr/generate-utest.mc"
 include "mexpr/uncurried.mc"
 include "ocaml/mcore.mc"
 include "ocaml/compile.mc"
+include "ocaml/external-includes.mc"
+include "mi-stats::stats.ext-ocaml.mc"
+include "mi-stats::linalg.ext-ocaml.mc"
 
 include "sys.mc"
 
@@ -38,8 +41,6 @@ include "coreppl::coreppl-to-mexpr/mcmc-trace/compile.mc"
 include "coreppl::coreppl-to-mexpr/mcmc-lightweight/compile.mc"
 include "coreppl::coreppl-to-mexpr/pval-graph/compile.mc"
 include "coreppl::coreppl-to-mexpr/pmcmc-pimh/compile.mc"
-
-include "matrix.mc"
 
 include "ast-additions.mc"
 
@@ -562,8 +563,8 @@ lang TreePPLCompile
   | BetaExprTppl d ->
     TmDist {
       dist = DBeta {
-        a = compileExprTppl context d.a,
-        b = compileExprTppl context d.b
+        alpha = compileExprTppl context d.alpha,
+        beta = compileExprTppl context d.beta
       },
       ty = tyunknown_,
       info = d.info
@@ -573,7 +574,7 @@ lang TreePPLCompile
     TmDist {
       dist = DBinomial {
         n = compileExprTppl context d.n,
-        p = compileExprTppl context d.prob
+        theta = compileExprTppl context d.prob
       },
       ty = tyunknown_,
       info = d.info
@@ -582,16 +583,17 @@ lang TreePPLCompile
   | CategoricalExprTppl d ->
     TmDist {
       dist = DCategorical {
-        p = compileExprTppl context d.probs
+        p = compileExprTppl context d.probs,
+        base = 0
       },
       ty = tyunknown_,
       info = d.info
   }
 
-  | Chi2ExprTppl d ->
+  | ChiSquareExprTppl d ->
     TmDist {
-      dist = DChi2 {
-        df = compileExprTppl context d.df
+      dist = DChiSquare {
+        nu = compileExprTppl context d.nu
       },
       ty = tyunknown_,
       info = d.info
@@ -618,7 +620,7 @@ lang TreePPLCompile
   | ExponentialExprTppl d ->
     TmDist {
       dist = DExponential {
-        rate = compileExprTppl context d.rate
+        beta = compileExprTppl context d.beta
       },
       ty = tyunknown_,
       info = d.info
@@ -638,15 +640,15 @@ lang TreePPLCompile
     TmDist {
       dist = DGamma {
         k = compileExprTppl context d.shape,
-        theta = compileExprTppl context d.scale
+        rate = compileExprTppl context d.rate
       },
       ty = tyunknown_,
       info = d.info
     }
 
-  | GaussianExprTppl d ->
+  | NormalExprTppl d ->
     TmDist {
-      dist = DGaussian {
+      dist = DNormal {
         mu = compileExprTppl context d.mean,
         sigma = compileExprTppl context d.dev
       },
@@ -676,7 +678,7 @@ lang TreePPLCompile
   | PoissonExprTppl d ->
     TmDist {
       dist = DPoisson {
-        lambda = compileExprTppl context d.rate
+        lambda = compileExprTppl context d.lambda
       },
       ty = tyunknown_,
       info = d.info
@@ -685,18 +687,18 @@ lang TreePPLCompile
   | UniformExprTppl d ->
     TmDist {
       dist = DUniform {
-        a = compileExprTppl context d.a,
-        b = compileExprTppl context d.b
+        alpha = compileExprTppl context d.alpha,
+        beta = compileExprTppl context d.beta
       },
       ty = tyunknown_,
       info = d.info
   }
 
-  | UniformDiscreteExprTppl d ->
+  | DiscreteRangeExprTppl d ->
     TmDist {
-      dist = DUniformDiscrete {
-        a = compileExprTppl context d.a,
-        b = compileExprTppl context d.b
+      dist = DDiscreteRange {
+        lower = compileExprTppl context d.lower,
+        upper = compileExprTppl context d.upper
       },
       ty = tyunknown_,
       info = d.info
@@ -1147,9 +1149,8 @@ lang TreePPLThings = TreePPLAst + TreePPLCompile
       let x = strSplit "\n" x.stdout in
       filter (lam s. not (null s)) x in
     -- Compiler libraries (these should *not* be in scope in the program)
-    match includeFileExn "." "stdlib::ext/dist-ext.mc" loader with (distEnv, loader) in
     match includeFileExn "." "stdlib::ext/math-ext.mc" loader with (mathEnv, loader) in
-    match includeFileExn "." "stdlib::ext/mat-ext.mc" loader with (matrixEnv, loader) in
+    match includeFileExn "." "mi-stats::linalg.mc" loader with (matrixEnv, loader) in
     match includeFileExn "." "stdlib::json.mc" loader with (jsonEnv, loader) in
     match includeFileExn "." "stdlib::basic-types.mc" loader with (optionEnv, loader) in
     match includeFileExn "." "stdlib::common.mc" loader with (commonEnv, loader) in
@@ -1169,9 +1170,9 @@ lang TreePPLThings = TreePPLAst + TreePPLCompile
       , printJsonLn = _getVarExn "printJsonLn" jsonEnv
       , some = _getConExn "Some" optionEnv
       , none = _getConExn "None" optionEnv
-      , matrixMul = _getVarExn "matMulExn" matrixEnv
-      , matrixAdd = _getVarExn "matAddExn" matrixEnv
-      , matrixMulFloat = _getVarExn "matScale" matrixEnv
+      , matrixMul = _getVarExn "matrixMulf" matrixEnv
+      , matrixAdd = _getVarExn "matrixAddf" matrixEnv
+      , matrixMulFloat = _getVarExn "matrixScalef" matrixEnv
       } in
 
     -- 1. Type and constructor definitions. *All* types are inserted
@@ -1205,28 +1206,20 @@ lang TreePPLThings = TreePPLAst + TreePPLCompile
 
   sem registerMatrixFunctions : Loader -> Loader
   sem registerMatrixFunctions = | loader ->
-    match includeFileExn "." "stdlib::ext/arr-ext.mc" loader with (arrEnv, loader) in
-    match includeFileExn "." "stdlib::json.mc" loader with (jsonEnv, loader) in
-    match includeFileExn "." "stdlib::basic-types.mc" loader with (basicEnv, loader) in
-    match includeFileExn "." "stdlib::option.mc" loader with (optionEnv, loader) in
-    let extArrName = _getTyConExn "ExtArr" arrEnv in
-    let jsonArrName = _getConExn "JsonArray" jsonEnv in
-    let optionMapM_ = appf2_ (nvar_ (_getVarExn "optionMapM" optionEnv)) in
-    let optionMap_ = appf2_ (nvar_ (_getVarExn "optionMap" optionEnv)) in
-    let extArrToSeq_ = app_ (nvar_ (_getVarExn "extArrToSeq" arrEnv)) in
-    let extArrOfSeq = app_
-      (nvar_ (_getVarExn "extArrOfSeq" arrEnv))
-      (nvar_ (_getVarExn "extArrKindFloat64" arrEnv)) in
+    match includeFileExn "." "mi-stats::linalg.mc" loader with (linalgEnv, loader) in
+    match includeFileExn "." "treeppl::internal/matrix.mc" loader with (matrixEnv, loader) in
+    let matrixName = _getTyConExn "Matrix" linalgEnv in
 
     -- NOTE(vipa, 2025-04-30): Json serialization
-    let ser = ulam_ "serElem" (ulam_ "seq"
-      (nconapp_ jsonArrName
-        (map_ (var_ "serElem") (extArrToSeq_ (var_ "seq"))))) in
-    let deser = ulam_ "deserElem" (ulam_ "json"
-      (match_ (var_ "json") (npcon_ jsonArrName (pvar_ "arr"))
-        (optionMap_ extArrOfSeq (optionMapM_ (var_ "deserElem") (var_ "arr")))
-        (nconapp_ (_getConExn "None" basicEnv) unit_))) in
-    let loader = registerCustomJsonSerializer extArrName {serializer = ser, deserializer = deser} loader in
+    let loader = registerCustomJsonSerializer matrixName
+      { serializer = nvar_ (_getVarExn "matrixSerializeJson" matrixEnv)
+      , deserializer = nvar_ (_getVarExn "matrixDeserializeJson" matrixEnv)
+      } loader in
+
+    -- Equality, used by, e.g., `==` on types containing matrices (see
+    -- `matrixEqTppl` for details).
+    let loader = registerCustomEqFunction matrixName
+      (nvar_ (_getVarExn "matrixEqTppl" matrixEnv)) loader in
 
     loader
 end
@@ -1272,7 +1265,10 @@ let compileTpplToExecutable = lam frontend. lam transformations. lam mkInference
     sysChmodWriteAccessFile frontend.output;
     res.cleanup ();
     frontend.output in
-  let hooks = mkEmptyHooks ocamlCompile in
+  let hooks =
+    { mkEmptyHooks ocamlCompile with
+      externalImpls = foldl1 mapUnion
+        [globalExternalImplsMap, miStatsExtMap, miLinalgExtMap] } in
   let ast = deadcodeElimination ast in
   endPhaseStatsExpr log "deadcode-elimination" ast;
   let ast = lowerAll ast in
