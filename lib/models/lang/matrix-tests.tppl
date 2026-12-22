@@ -29,5 +29,28 @@ model function tensors() => () {
   // NOTE(vsenderov, 23-09-29): addition only works as a function so we are not
   // testing
 
+  // Equality (`==` and `!=`), on matrices and on values containing
+  // them. Stops with an error if a comparison gives the wrong result.
+  let a = mtxCreate(2, 2, [1.0, 2.0, 3.0, 4.0]);
+  let b = mtxCreate(2, 2, [1.0, 2.0, 3.0, 4.0]);
+  let c = mtxCreate(2, 2, [1.0, 2.0, 3.0, 5.0]);
+  let d = mtxCreate(1, 4, [1.0, 2.0, 3.0, 4.0]);
+  checkEq(a == b, "equal matrices");
+  checkEq(!(a == c), "matrices with different elements");
+  checkEq(!(a == d), "matrices with the same elements but different dimensions");
+  checkEq(a != c, "!= on matrices");
+  checkEq(TestType { multiplication = a, power = c } == TestType { multiplication = b, power = c },
+    "equal records containing matrices");
+  checkEq(!(TestType { multiplication = a, power = c } == TestType { multiplication = c, power = c }),
+    "different records containing matrices");
+  checkEq([a, b] == [b, a], "equal sequences of matrices");
+  checkEq(!([a, b] == [a, c]), "different sequences of matrices");
+
   return;
+}
+
+function checkEq(ok : Bool, what : String) {
+  if !ok {
+    error(concat("matrix equality gave the wrong result for: ", what));
+  }
 }

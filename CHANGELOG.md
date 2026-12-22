@@ -3,8 +3,12 @@
 ## [Unreleased]
 
 ### Added
+- `mtxRowSums` and `mtxNormalizeRows` (the latter also returns the log of the normalization factor).
+- `revRateMatrix` and `transitionMatrix`, for computing transition matrices of reversible rate matrices efficiently (one eigendecomposition per rate matrix, then one product per transition matrix).
 
 ### Changed
+- Matrices are now implemented by mi-stats (Eigen and Stan) instead of Owl. The JSON format of matrices is unchanged.
+- Invalid matrix operations (e.g., mismatched dimensions) now stop the program with an error message from mi-stats.
 
 ### Deprecated
 
