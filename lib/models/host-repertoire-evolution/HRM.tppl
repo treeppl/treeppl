@@ -15,57 +15,57 @@ model function hostRepertoireModel(
   hostDistances: Real[][]
 ) => ReturnType {
 
-  let nHosts = length(hostDistances);
+  val nHosts = length(hostDistances);
 
   assume lambda ~ Dirichlet([1., 1., 1., 1.]);
   assume mu ~ Exponential(10.);
   assume beta ~ Exponential(1.);
 
-  let globalParams = GlobalParams { mu = mu, beta = beta, lambda = lambda };
+  val globalParams = GlobalParams { mu = mu, beta = beta, lambda = lambda };
 
   // Construct an object containing the rate matrix in a suitable format for sampling
   // from the embedded Markov chain
-  let embeddedQMatrix = embeddedMarkovChainFromParams(globalParams);
-  let modelParams = ModelParams {
+  val embeddedQMatrix = embeddedMarkovChainFromParams(globalParams);
+  val modelParams = ModelParams {
     beta = beta,
     hostMetric = nestSeqToMtx(normalizeHostMetric(hostDistances)),
     embeddedQMatrix = embeddedQMatrix
   };
 
-  let postorderTree = postorderTraverse(symbiontTree, globalParams, interactions);
+  val postorderTree = postorderTraverse(symbiontTree, globalParams, interactions);
 
   // Sample the root. We assume in both the independence and full model
   // that we have a flat prior on the root
-  let rootPrior = mtxCreate(nHosts, 3, rep(3 * nHosts, 1.));
-  let rootSamplingProb = mtxElemMul(postorderTree.outMsg, rootPrior);
-  let rootRep = suggestNodeRep(rootSamplingProb, nHosts);
+  val rootPrior = mtxCreate(nHosts, 3, rep(3 * nHosts, 1.));
+  val rootSamplingProb = mtxElemMul(postorderTree.outMsg, rootPrior);
+  val rootRep = suggestNodeRep(rootSamplingProb, nHosts);
   
   weight bool2real(isValidRep(rootRep));
   resample;
 
   // Calculate the samplingDensity and modelDensity
-  let rootLogSamplingDensity = getRepertoireSamplingDensity(rootRep, rootSamplingProb);
-  let rootLogModelDensity = -log((3.^(Real(nHosts))) - (2.^Real(nHosts)));
+  val rootLogSamplingDensity = getRepertoireSamplingDensity(rootRep, rootSamplingProb);
+  val rootLogModelDensity = -log((3.^(Real(nHosts))) - (2.^Real(nHosts)));
 
   logWeight rootLogModelDensity - rootLogSamplingDensity;
 
   // Compute messages to pass to pass to the children of the root
-  let newMsg = observationMessage(rootRep);
-  let leftMsg = mtxMul(newMsg, postorderTree.leftKernel);
-  let rightMsg = mtxMul(newMsg, postorderTree.rightKernel);
+  val newMsg = observationMessage(rootRep);
+  val leftMsg = mtxMul(newMsg, postorderTree.leftKernel);
+  val rightMsg = mtxMul(newMsg, postorderTree.rightKernel);
 
-  let rootAge = postorderTree.age;
-  let leftReps = sampleTreeHistory(
+  val rootAge = postorderTree.age;
+  val leftReps = sampleTreeHistory(
     postorderTree.left, nHosts, leftMsg, rootRep, rootAge, postorderTree.label, modelParams,
     postorderTree.leftKernel
   );
 
-  let rightReps = sampleTreeHistory(
+  val rightReps = sampleTreeHistory(
     postorderTree.right, nHosts, rightMsg, rootRep, rootAge, postorderTree.label, modelParams,
     postorderTree.rightKernel
   );
 
-  let rootNode = NodeRepertoire {
+  val rootNode = NodeRepertoire {
     label = postorderTree.label, parent = -1, age = postorderTree.age, repertoire = rootRep,
     branchKernel = []
   };
@@ -83,7 +83,7 @@ function suggestNodeRep(
   return sapply(
     1 to nHosts,
     function(h : Int) => Int {
-      let param = hostMsgToProb(msg, h);
+      val param = hostMsgToProb(msg, h);
       assume x ~ Categorical(param);
       return x;
     }
@@ -102,9 +102,9 @@ function sampleTreeHistory(
 ) => NodeRepertoire[] {
   if tree is MsgLeaf {
     // We are at a leaf, so we don't need to sample the interactions
-    let rep = tree.interactions;
+    val rep = tree.interactions;
     // Sample the incident branch
-    let branchSample = sampleBranch(
+    val branchSample = sampleBranch(
       parentRep,
       rep,
       parentAge,
@@ -122,15 +122,15 @@ function sampleTreeHistory(
       branchKernel = kernelRows(branchKernel)
     }];
   } else {
-    let samplingProb = mtxElemMul(tree.outMsg, preorderMsg);
-    let rep = suggestNodeRep(samplingProb, nHosts);
+    val samplingProb = mtxElemMul(tree.outMsg, preorderMsg);
+    val rep = suggestNodeRep(samplingProb, nHosts);
     // Verify that the sampled repertoire is valid
     weight bool2real(isValidRep(rep));
     resample;
-    let nodeLogSamplingDensity = getRepertoireSamplingDensity(rep, samplingProb);
+    val nodeLogSamplingDensity = getRepertoireSamplingDensity(rep, samplingProb);
 
     // Sample the incident branch
-    let branchSample = sampleBranch(
+    val branchSample = sampleBranch(
       parentRep,
       rep,
       parentAge,
@@ -148,19 +148,19 @@ function sampleTreeHistory(
     );
 
     // Since we sampled a repertoire at the node we should propagate this information to the child nodes
-    let newMsg = observationMessage(rep);
-    let leftMsg = mtxMul(newMsg, tree.leftKernel);
-    let rightMsg = mtxMul(newMsg, tree.rightKernel);
+    val newMsg = observationMessage(rep);
+    val leftMsg = mtxMul(newMsg, tree.leftKernel);
+    val rightMsg = mtxMul(newMsg, tree.rightKernel);
 
     // Sample the two subtrees
-    let leftReps = sampleTreeHistory(
+    val leftReps = sampleTreeHistory(
       tree.left, nHosts, leftMsg, rep, tree.age, tree.label, modelParams, tree.leftKernel
     );
-    let rightReps = sampleTreeHistory(
+    val rightReps = sampleTreeHistory(
       tree.right, nHosts, rightMsg, rep, tree.age, tree.label, modelParams, tree.rightKernel
     );
 
-    let node = NodeRepertoire {
+    val node = NodeRepertoire {
       label = tree.label, parent = parentLabel, age = tree.age, repertoire = rep,
       branchKernel = kernelRows(branchKernel)
     };

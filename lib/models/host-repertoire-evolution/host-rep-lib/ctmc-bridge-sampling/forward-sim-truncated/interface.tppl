@@ -11,8 +11,8 @@ function ctmcForwardSimTruncated(
   host: Int,
   embeddedQMatrix: EmbeddedMarkovChainMatrix
 ) => BridgeWithDensity {
-  let bridge = forwardSimBridgeSample(startState, finalState, startAge, finalAge, host, embeddedQMatrix);
-  let logPdf = ctmcForwardLogPdf(
+  val bridge = forwardSimBridgeSample(startState, finalState, startAge, finalAge, host, embeddedQMatrix);
+  val logPdf = ctmcForwardLogPdf(
     startState,
     startAge,
     finalAge,

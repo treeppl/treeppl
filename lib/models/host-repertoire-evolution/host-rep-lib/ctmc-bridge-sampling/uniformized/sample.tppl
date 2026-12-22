@@ -13,8 +13,8 @@ type UniformizedBridgeResult = UniformizedBridgeResult { bridge: Event[], totalP
 function uniformizedTotalProb(
   startState: Int, finalState: Int, branchLength: Real, embeddedQMatrix: EmbeddedMarkovChainMatrix
 ) => Real {
-  let kernel = independenceMtxExp(branchLength, embeddedQMatrix.params);
-  let raw = mtxGet(startState + 1, finalState + 1, kernel);
+  val kernel = independenceMtxExp(branchLength, embeddedQMatrix.params);
+  val raw = mtxGet(startState + 1, finalState + 1, kernel);
   return max(0.0, raw);
 }
 
@@ -26,25 +26,25 @@ function sampleUniformizedBridge(
   host: Int,
   embeddedQMatrix: EmbeddedMarkovChainMatrix
 ) => UniformizedBridgeResult {
-  let branchLength = startAge - finalAge;
-  let maxRate = dominatingRate(embeddedQMatrix);
-  let pMat = uniformizedKernel(embeddedQMatrix, maxRate);
-  let maxRateT = maxRate * branchLength;
+  val branchLength = startAge - finalAge;
+  val maxRate = dominatingRate(embeddedQMatrix);
+  val pMat = uniformizedKernel(embeddedQMatrix, maxRate);
+  val maxRateT = maxRate * branchLength;
 
-  let totalProb = uniformizedTotalProb(startState, finalState, branchLength, embeddedQMatrix);
+  val totalProb = uniformizedTotalProb(startState, finalState, branchLength, embeddedQMatrix);
 
 
   assume u ~ Uniform(0.0, totalProb);
-  let n = sampleJumpCountRec(u, 0, 0.0, maxRateT, pMat, mtxCreateId(3), startState, finalState);
+  val n = sampleJumpCountRec(u, 0, 0.0, maxRateT, pMat, mtxCreateId(3), startState, finalState);
 
-  let powers = matrixPowers(pMat, n);
-  let interiorStates = sampleJumpChain(n, startState, finalState, pMat, powers);
-  let states = paste0([[startState], interiorStates, [finalState]]);
+  val powers = matrixPowers(pMat, n);
+  val interiorStates = sampleJumpChain(n, startState, finalState, pMat, powers);
+  val states = paste0([[startState], interiorStates, [finalState]]);
 
   // The intermediate time points is the order statistic of n uniforms
-  let offsets = qSort(compRealAsc, repDraw(n, Uniform(0.0, branchLength)));
+  val offsets = qSort(compRealAsc, repDraw(n, Uniform(0.0, branchLength)));
 
-  let bridge = buildUniformizedEvents(states, offsets, n, startAge, host);
+  val bridge = buildUniformizedEvents(states, offsets, n, startAge, host);
   return UniformizedBridgeResult { bridge = bridge, totalProb = totalProb };
 }
 
@@ -85,17 +85,17 @@ function compRealAsc(left: Real, right: Real) => Int {
 function sampleJumpCountRec(
   u: Real, n: Int, cumWeight: Real, maxRateT: Real, pMat: Matrix[Real], pMatN: Matrix[Real], a: Int, b: Int
 ) => Int {
-  let maxN = 1000000;
-  let poissonMass = pmf(n, Poisson(maxRateT));
-  let pAB = mtxGet(a + 1, b + 1, pMatN);
-  let newCumWeight = cumWeight + poissonMass * pAB;
+  val maxN = 1000000;
+  val poissonMass = pmf(n, Poisson(maxRateT));
+  val pAB = mtxGet(a + 1, b + 1, pMatN);
+  val newCumWeight = cumWeight + poissonMass * pAB;
   if newCumWeight >= u {
     return n;
   } else {
     if n >= maxN {
       error("sampleHostHistoryUniformized: jump-count sampling exceeded maxN");
     }
-    let nextPMatN = mtxMul(pMatN, pMat);
+    val nextPMatN = mtxMul(pMatN, pMat);
     return sampleJumpCountRec(u, n + 1, newCumWeight, maxRateT, pMat, nextPMatN, a, b);
   }
 }
@@ -106,13 +106,13 @@ type JumpChainAcc = JumpChainAcc { states: Int[], prev: Int }
 function sampleJumpChain(
   n: Int, startState: Int, finalState: Int, pMat: Matrix[Real], powers: Matrix[Real][]
 ) => Int[] {
-  let stepCount = maxInt(n - 1, 0);
-  let ks = repApply(stepCount, function(idx: Int) => Int { return idx; });
-  let result = fold(
+  val stepCount = maxInt(n - 1, 0);
+  val ks = repApply(stepCount, function(idx: Int) => Int { return idx; });
+  val result = fold(
     function(acc: JumpChainAcc, k: Int) => JumpChainAcc {
-      let remaining = n - k;
-      let pMatRemaining = powers[remaining + 1];
-      let probs = sapply(
+      val remaining = n - k;
+      val pMatRemaining = powers[remaining + 1];
+      val probs = sapply(
         0 to 2,
         function(j: Int) => Real {
           return mtxGet(acc.prev + 1, j + 1, pMat) * mtxGet(j + 1, finalState + 1, pMatRemaining);
@@ -128,10 +128,10 @@ function sampleJumpChain(
 }
 
 function matrixPowers(pMat: Matrix[Real], maxPow: Int) => Matrix[Real][] {
-  let identity = mtxCreateId(3);
-  let result = fold(
+  val identity = mtxCreateId(3);
+  val result = fold(
     function(acc: MatrixPowersAcc, unusedElem: Int) => MatrixPowersAcc {
-      let nextPow = mtxMul(acc.last, pMat);
+      val nextPow = mtxMul(acc.last, pMat);
       return MatrixPowersAcc { last = nextPow, powers = concat(acc.powers, [nextPow]) };
     },
     MatrixPowersAcc { last = identity, powers = [identity] },
@@ -146,9 +146,9 @@ function buildUniformizedEventsRec(
   if k > n {
     return [];
   } else {
-    let rest = buildUniformizedEventsRec(states, offsets, n, startAge, host, k + 1);
-    let fromState = states[k];
-    let toState = states[k + 1];
+    val rest = buildUniformizedEventsRec(states, offsets, n, startAge, host, k + 1);
+    val fromState = states[k];
+    val toState = states[k + 1];
     if fromState == toState {
       return rest;
     } else {

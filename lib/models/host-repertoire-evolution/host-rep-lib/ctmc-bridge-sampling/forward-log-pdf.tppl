@@ -21,16 +21,16 @@ function ctmcForwardDensityRec(
   embeddedQMatrix: EmbeddedMarkovChainMatrix
 ) => Real {
   if nextIndex > length(eventSeq) {
-    let timePassed = currAge - finalAge;
-    let outRate = embeddedQMatrix.totalRates[currState + 1];
+    val timePassed = currAge - finalAge;
+    val outRate = embeddedQMatrix.totalRates[currState + 1];
     return -timePassed * outRate;
   } else {
-    let nextEvent = eventSeq[nextIndex];
-    let nextState = nextEvent.toState;
-    let nextAge = nextEvent.eventTime;
-    let timePassed = currAge - nextAge;
-    let outRate = embeddedQMatrix.totalRates[currState + 1];
-    let thisRate = mtxGet(currState + 1, nextState + 1, embeddedQMatrix.qMatrix);
+    val nextEvent = eventSeq[nextIndex];
+    val nextState = nextEvent.toState;
+    val nextAge = nextEvent.eventTime;
+    val timePassed = currAge - nextAge;
+    val outRate = embeddedQMatrix.totalRates[currState + 1];
+    val thisRate = mtxGet(currState + 1, nextState + 1, embeddedQMatrix.qMatrix);
     return log(thisRate) - timePassed * outRate + ctmcForwardDensityRec(
       nextIndex + 1,
       nextState,

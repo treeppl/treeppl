@@ -9,7 +9,7 @@ function endCondLogPdf(
   embeddedQMatrix: EmbeddedMarkovChainMatrix,
   totalTransProb: Real
 ) => Real {
-  let pathDensity = ctmcForwardLogPdf(
+  val pathDensity = ctmcForwardLogPdf(
     startState, startAge, finalAge, eventSeq, embeddedQMatrix
   );
   return pathDensity - log(totalTransProb);
